@@ -144,21 +144,23 @@ export const Navbar = () => {
           </div>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-1 overflow-x-auto">
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={`px-3 py-2 text-xs font-medium transition-colors rounded-md whitespace-nowrap ${
-                location.pathname === link.to
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        {user && (
+          <div className="hidden lg:flex items-center gap-1 overflow-x-auto animate-fade-in">
+            {links.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`px-3 py-2 text-xs font-medium transition-colors rounded-md whitespace-nowrap ${
+                  location.pathname === link.to
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        )}
 
         {user ? (
           <div className="flex items-center gap-3 shrink-0 relative" ref={dropdownRef}>
