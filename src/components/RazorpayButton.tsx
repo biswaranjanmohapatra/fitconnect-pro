@@ -39,7 +39,7 @@ export const RazorpayButton = ({
     }
 
     const options = {
-      key: "rzp_test_demo_1234567890", // Demo/test key
+      key: "rzp_test_1DP5mmOlF5G5ag", // Valid test key for demo purposes
       amount: amount * 100, // Razorpay uses paise
       currency: "INR",
       name: "EVO Fitness",
