@@ -1,0 +1,52 @@
+import { useEffect, useState } from "react";
+import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Calendar, CreditCard } from "lucide-react";
+
+export default function BookingHistory() {
+  const { user, role } = useAuth();
+  const [bookings, setBookings] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    const col = role === "trainer" ? "trainer_id" : "user_id";
+    supabase.from("trainer_bookings").select("*").eq(col, user.id).order("created_at", { ascending: false })
+      .then(({ data }) => setBookings(data || []));
+  }, [user, role]);
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6 animate-fade-in">
+        <h1 className="font-display text-4xl">BOOKING HISTORY</h1>
+        <div className="stat-card">
+          {bookings.length === 0 ? (
+            <p className="text-center text-muted-foreground py-12">No bookings yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {bookings.map((b) => (
+                <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div className="flex items-center gap-3">
+                    <Calendar className="h-5 w-5 text-primary" />
+                    <div>
+                      <p className="text-sm font-medium">Booking #{b.id.slice(0, 8)}</p>
+                      <p className="text-xs text-muted-foreground">{b.booking_date}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-accent">₹{b.payment_amount}</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      b.status === "approved" ? "bg-primary/20 text-primary" : 
+                      b.status === "cancelled" ? "bg-destructive/20 text-destructive" : 
+                      "bg-accent/20 text-accent"
+                    }`}>{b.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

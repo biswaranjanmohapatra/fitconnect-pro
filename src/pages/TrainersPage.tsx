@@ -1,0 +1,143 @@
+import { useEffect, useState } from "react";
+import { DashboardLayout } from "@/components/DashboardLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Star, Calendar, Search, Users } from "lucide-react";
+import { toast } from "sonner";
+import { RazorpayButton } from "@/components/RazorpayButton";
+
+const trainerEmojis = ["💪", "🧘", "🏋️", "🏃", "⚡", "🥊"];
+
+export default function TrainersPage() {
+  const { user } = useAuth();
+  const [trainers, setTrainers] = useState<any[]>([]);
+  const [search, setSearch] = useState("");
+  const [bookingDate, setBookingDate] = useState("");
+  const [bookingTrainerId, setBookingTrainerId] = useState<string | null>(null);
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.from("trainer_profiles").select("*").eq("is_active", true).then(({ data }) => setTrainers(data || []));
+  }, []);
+
+  const createBooking = async (trainer: any) => {
+    if (!user) return;
+    if (!bookingDate) {
+      toast.error("Please select a booking date");
+      return;
+    }
+    const { data, error } = await supabase.from("trainer_bookings").insert({
+      user_id: user.id,
+      trainer_id: trainer.user_id,
+      booking_date: bookingDate,
+      payment_amount: trainer.price_per_session,
+      status: "pending",
+      payment_status: "pending",
+    }).select("id").single();
+
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setPendingBookingId(data.id);
+  };
+
+  const filtered = trainers.filter(t =>
+    t.name.toLowerCase().includes(search.toLowerCase()) ||
+    t.specialty.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-8 animate-fade-in">
+        <div className="text-center">
+          <h1 className="font-display text-5xl">FIND YOUR COACH</h1>
+          <p className="text-muted-foreground mt-2 max-w-lg mx-auto">
+            Browse certified trainers, view their specialties and pricing, then book a session.
+          </p>
+        </div>
+
+        <div className="max-w-2xl mx-auto relative">
+          <Search className="absolute left-4 top-3.5 h-5 w-5 text-muted-foreground" />
+          <input type="text" placeholder="Search by name, specialty..." value={search} onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-border bg-secondary pl-12 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((t, i) => (
+            <div key={t.id} className="stat-card hover:border-primary/50 transition-all overflow-hidden">
+              <div className="bg-gradient-to-br from-primary/10 to-primary/5 -mx-5 -mt-5 p-8 flex justify-center mb-4">
+                <div className="h-20 w-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-4xl">
+                  {trainerEmojis[i % trainerEmojis.length]}
+                </div>
+              </div>
+
+              <h3 className="font-display text-xl">{t.name.toUpperCase()}</h3>
+              <p className="text-sm text-primary mb-2">{t.specialty}</p>
+
+              <div className="flex flex-wrap gap-1 mb-3">
+                {t.specialty.split(/[&,]/).map((s: string) => (
+                  <span key={s.trim()} className="text-xs px-2 py-0.5 rounded-full border border-primary/30 text-primary">{s.trim()}</span>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 text-accent fill-accent" />
+                  <span className="text-sm font-medium">4.{8 + (i % 2)}</span>
+                  <span className="text-xs text-muted-foreground">({150 + i * 47})</span>
+                </div>
+                <span className="text-primary font-semibold">₹{t.price_per_session}<span className="text-xs text-muted-foreground font-normal">/session</span></span>
+              </div>
+
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
+                <Users className="h-3 w-3" />
+                <span>{t.experience} experience</span>
+              </div>
+
+              {bookingTrainerId === t.id ? (
+                <div className="space-y-2">
+                  <input type="date" value={bookingDate} onChange={(e) => setBookingDate(e.target.value)}
+                    className="w-full rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
+                  {pendingBookingId ? (
+                    <RazorpayButton
+                      amount={t.price_per_session}
+                      description={`Session with ${t.name}`}
+                      trainerId={t.user_id}
+                      type="trainer"
+                      bookingId={pendingBookingId}
+                      onSuccess={() => {
+                        toast.success("Booking confirmed & paid!");
+                        setBookingDate("");
+                        setBookingTrainerId(null);
+                        setPendingBookingId(null);
+                      }}
+                      className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2"
+                    >
+                      Pay ₹{t.price_per_session} & Confirm
+                    </RazorpayButton>
+                  ) : (
+                    <div className="flex gap-2">
+                      <button onClick={() => createBooking(t)} className="flex-1 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2">
+                        <Calendar className="h-4 w-4" /> Book & Pay
+                      </button>
+                      <button onClick={() => { setBookingTrainerId(null); setPendingBookingId(null); }} className="rounded-lg bg-secondary px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">Cancel</button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button onClick={() => { setBookingTrainerId(t.id); setPendingBookingId(null); }}
+                  className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2">
+                  <Calendar className="h-4 w-4" /> Book Now
+                </button>
+              )}
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <p className="col-span-full text-center text-muted-foreground py-12">No trainers available yet.</p>
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

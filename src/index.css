@@ -2,95 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 220 20% 7%;
+    --foreground: 0 0% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 220 20% 10%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 220 20% 10%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 145 80% 42%;
+    --primary-foreground: 220 20% 7%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 220 15% 16%;
+    --secondary-foreground: 0 0% 90%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 220 15% 14%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 220 20% 7%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 145 80% 42%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 220 20% 9%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 145 80% 42%;
+    --sidebar-primary-foreground: 220 20% 7%;
+    --sidebar-accent: 220 15% 14%;
+    --sidebar-accent-foreground: 0 0% 90%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 145 80% 42%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --trainer: 45 100% 50%;
+    --admin: 0 72% 51%;
   }
 }
 
@@ -100,6 +56,118 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+}
+
+@layer components {
+  .stat-card {
+    @apply rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/30;
+  }
+  
+  .stat-card-green {
+    @apply stat-card border-primary/40 bg-gradient-to-br from-primary/10 to-transparent;
+  }
+
+  .stat-card-yellow {
+    @apply stat-card border-accent/40 bg-gradient-to-br from-accent/10 to-transparent;
+  }
+
+  .stat-card-purple {
+    @apply stat-card border-[hsl(var(--admin))]/40 bg-gradient-to-br from-[hsl(var(--admin))]/10 to-transparent;
+  }
+
+  .nav-link {
+    @apply text-sm font-medium text-muted-foreground hover:text-foreground transition-colors;
+  }
+
+  .nav-link-active {
+    @apply text-primary;
+  }
+
+  .role-badge-user {
+    @apply bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .role-badge-trainer {
+    @apply bg-accent/20 text-accent border border-accent/30 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .role-badge-admin {
+    @apply bg-[hsl(var(--admin))]/20 text-[hsl(var(--admin))] border border-[hsl(var(--admin))]/30 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .tab-btn {
+    @apply px-4 py-2 rounded-full text-sm font-medium border border-border text-muted-foreground transition-all hover:text-foreground;
+  }
+
+  .tab-btn-active {
+    @apply bg-primary text-primary-foreground border-primary;
+  }
+}
+
+/* ── Avatar Glow Animations ── */
+.avatar-glow-admin {
+  border-radius: 9999px;
+  animation: glow-admin 2.5s ease-in-out infinite alternate;
+}
+
+.avatar-glow-trainer {
+  border-radius: 9999px;
+  animation: glow-trainer 2.5s ease-in-out infinite alternate;
+}
+
+.avatar-glow-user {
+  border-radius: 9999px;
+  animation: glow-user 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes glow-admin {
+  from {
+    box-shadow: 0 0 4px rgba(239, 68, 68, 0.3), 0 0 12px rgba(239, 68, 68, 0.15);
+  }
+  to {
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), 0 0 20px rgba(239, 68, 68, 0.25);
+  }
+}
+
+@keyframes glow-trainer {
+  from {
+    box-shadow: 0 0 4px rgba(59, 130, 246, 0.3), 0 0 12px rgba(59, 130, 246, 0.15);
+  }
+  to {
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.25);
+  }
+}
+
+@keyframes glow-user {
+  from {
+    box-shadow: 0 0 4px rgba(16, 185, 129, 0.3), 0 0 12px rgba(16, 185, 129, 0.15);
+  }
+  to {
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5), 0 0 20px rgba(16, 185, 129, 0.25);
+  }
+}
+
+/* ── Dropdown Entrance Animation ── */
+.dropdown-animate {
+  animation: dropdown-in 0.2s ease-out;
+  transform-origin: top right;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }

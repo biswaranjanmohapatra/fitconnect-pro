@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# EVO Fitness - Gym Management Platform
 
-TODO: Document your project here
+A modern gym management platform featuring AI workouts, custom training split builder, diet plans, trainer bookings, and integrated progress tracking. 
