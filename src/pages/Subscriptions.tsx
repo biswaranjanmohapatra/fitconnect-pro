@@ -51,10 +51,10 @@ export default function Subscriptions() {
         .select("plan, status")
         .eq("user_id", user.id)
         .eq("status", "active")
-        .maybeSingle();
+        .limit(1);
 
-      if (data) {
-        setActivePlan(data.plan);
+      if (data && data.length > 0) {
+        setActivePlan(data[0].plan);
       }
     }
     checkSubscription();
