@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, ShieldCheck, CreditCard, Smartphone, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { X, ShieldCheck, CreditCard, Smartphone, CheckCircle, AlertCircle, Loader2, QrCode } from "lucide-react";
 
 interface RazorpayCheckoutModalProps {
   isOpen: boolean;
@@ -10,7 +10,7 @@ interface RazorpayCheckoutModalProps {
   onFailure?: () => void;
 }
 
-type Step = "methods" | "card" | "upi" | "processing" | "success" | "failure";
+type Step = "methods" | "card" | "upi" | "qr" | "processing" | "success" | "failure";
 
 export const RazorpayCheckoutModal = ({
   isOpen,
@@ -48,7 +48,7 @@ export const RazorpayCheckoutModal = ({
         <div className="bg-[#3397cc] p-6 text-white flex justify-between items-start relative">
           <div>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <div className="h-8 w-8 bg-white/20 rounded flex items-center justify-center">E</div>
+              <div className="h-8 w-8 bg-white/20 rounded flex items-center justify-center text-xs">EVO</div>
               EVO Fitness
             </h2>
             <p className="text-xs text-white/80 mt-1">{description}</p>
@@ -66,7 +66,7 @@ export const RazorpayCheckoutModal = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 bg-gray-50 p-6">
+        <div className="flex-1 bg-gray-50 p-6 flex flex-col">
           {step === "methods" && (
             <div className="space-y-4 animate-fade-in">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Preferred Payment Methods</p>
@@ -88,6 +88,22 @@ export const RazorpayCheckoutModal = ({
               </button>
 
               <button 
+                onClick={() => setStep("qr")}
+                className="w-full bg-white border border-gray-200 p-4 rounded-lg flex items-center justify-between hover:border-blue-400 hover:shadow-md transition-all group"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 bg-green-50 rounded-full flex items-center justify-center text-green-500">
+                    <QrCode className="h-5 w-5" />
+                  </div>
+                  <div className="text-left">
+                    <p className="font-semibold text-gray-800">QR Code / Scanner</p>
+                    <p className="text-xs text-gray-400">Scan using any UPI App</p>
+                  </div>
+                </div>
+                <div className="text-xs font-bold text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">SCAN</div>
+              </button>
+
+              <button 
                 onClick={() => setStep("card")}
                 className="w-full bg-white border border-gray-200 p-4 rounded-lg flex items-center justify-between hover:border-blue-400 hover:shadow-md transition-all group"
               >
@@ -102,6 +118,28 @@ export const RazorpayCheckoutModal = ({
                 </div>
                 <div className="text-xs font-bold text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">PAY NOW</div>
               </button>
+            </div>
+          )}
+
+          {step === "qr" && (
+            <div className="space-y-4 animate-fade-in flex flex-col items-center">
+              <div className="w-full flex items-center gap-2 mb-2">
+                <button onClick={() => setStep("methods")} className="text-blue-500 font-semibold text-sm">← Back</button>
+              </div>
+              <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-inner w-full flex flex-col items-center">
+                <p className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-tighter">Scan QR to Pay</p>
+                <div className="w-64 h-64 relative bg-gray-100 rounded-lg overflow-hidden border border-gray-100">
+                   <img src="/paytm-qr.jpg" alt="PayTM QR" className="w-full h-full object-contain" />
+                </div>
+                <p className="mt-4 text-sm font-semibold text-gray-700">BISWA RANJAN MOHAPATRA</p>
+                <p className="text-[10px] text-gray-400">Merchant UPI ID: paytmqr...0hc</p>
+              </div>
+              <div className="w-full pt-4 space-y-3">
+                <p className="text-[10px] text-center text-gray-400 py-2 italic">Scanning the QR code using your mobile app will prompt for ₹{amount}</p>
+                <button onClick={() => handlePayment(true)} className="w-full bg-[#3397cc] text-white py-4 rounded-lg font-bold shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity">
+                  I'VE PAID
+                </button>
+              </div>
             </div>
           )}
 
