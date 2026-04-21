@@ -2,8 +2,60 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { Dumbbell, Flame, Zap, Calendar, Star, Clock, Users, Pencil, ArrowRight, Target } from "lucide-react";
+import { Dumbbell, Flame, Zap, Calendar, Star, Clock, Users, Pencil, ArrowRight, Target, Apple, Sun, Moon } from "lucide-react";
 import { Link } from "react-router-dom";
+
+const DAILY_PLANS = [
+  {
+    day: "Sunday",
+    breakfast: "Greek Yogurt with Berries & Nuts",
+    lunch: "Quinoa & Avocado Salad",
+    dinner: "Grilled Salmon with Asparagus",
+    workout: "Light Cardio: 30 min Walk or Yoga"
+  },
+  {
+    day: "Monday",
+    breakfast: "Scrambled Eggs with Avocado Toast",
+    lunch: "Grilled Chicken with Brown Rice",
+    dinner: "Lean Beef Stir-fry with Veggies",
+    workout: "Upper Body Power: Push-ups & Rows"
+  },
+  {
+    day: "Tuesday",
+    breakfast: "Oatmeal with Blueberries & Flaxseed",
+    lunch: "Tuna Salad Wrap with Hummus",
+    dinner: "Baked Chicken & Sweet Potatoes",
+    workout: "Lower Body Strength: Squats & Lunges"
+  },
+  {
+    day: "Wednesday",
+    breakfast: "Protein Smoothie with Spinach & PB",
+    lunch: "Lentil Soup with Whole Grain Bread",
+    dinner: "Roasted Tofu & Mixed Grain Bowl",
+    workout: "HIIT: 20 min Circuit Training"
+  },
+  {
+    day: "Thursday",
+    breakfast: "Chia Seed Pudding with Mango",
+    lunch: "Turkey & Swiss Cheese Sandwich",
+    dinner: "Shrimp Scampi with Zucchini Noodles",
+    workout: "Pull Day: Pull-ups & Bicep Curls"
+  },
+  {
+    day: "Friday",
+    breakfast: "Whole Grain Pancakes with Fruit",
+    lunch: "Cobb Salad with Lean Chicken",
+    dinner: "Pesto Pasta with Grilled Veggies",
+    workout: "Push Day: Bench Press & Tricep Dips"
+  },
+  {
+    day: "Saturday",
+    breakfast: "Omelette with Peppers & Onion",
+    lunch: "Buddha Bowl with Chickpeas",
+    dinner: "Homemade Thin Crust Veggie Pizza",
+    workout: "Core & Mobility: Planks & Stretching"
+  }
+];
 
 export default function UserDashboard() {
   const { user, profile } = useAuth();
@@ -13,6 +65,32 @@ export default function UserDashboard() {
     if (!user) return;
     // Stats are placeholder since we don't have a workouts tracking table yet
   }, [user]);
+
+  // HealthifyMe Calculations
+  const height = user?.user_metadata?.height; // in cm
+  const weight = user?.user_metadata?.weight; // in kg
+  
+  let bmi = 0;
+  let bmiCategory = "N/A";
+  let targetWeight = 0;
+  let weightToLose = 0;
+
+  if (height && weight) {
+    const heightInMeters = height / 100;
+    bmi = parseFloat((weight / (heightInMeters * heightInMeters)).toFixed(1));
+    
+    if (bmi < 18.5) bmiCategory = "Underweight";
+    else if (bmi < 25) bmiCategory = "Normal";
+    else if (bmi < 30) bmiCategory = "Overweight";
+    else bmiCategory = "Obese";
+
+    // Target BMI 22 (healthify-style suggestion)
+    targetWeight = parseFloat((22 * heightInMeters * heightInMeters).toFixed(1));
+    weightToLose = parseFloat((weight - targetWeight).toFixed(1));
+  }
+
+  const todayIndex = new Date().getDay();
+  const todaysPlan = DAILY_PLANS[todayIndex];
 
   const quickLinks = [
     { to: "/workouts", label: "Workouts", icon: Dumbbell },
@@ -59,15 +137,57 @@ export default function UserDashboard() {
             <p className="font-display text-2xl text-primary">0</p>
             <p className="text-xs text-muted-foreground">kcal</p>
           </div>
-          <div className="stat-card">
-            <div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-foreground" /><span className="text-xs text-muted-foreground">BMI</span></div>
-            <p className="font-display text-2xl">N/A</p>
-            <p className="text-xs text-muted-foreground">N/A</p>
+          <div className="stat-card border-primary/30 bg-primary/5">
+            <div className="flex items-center gap-2 mb-2"><Target className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">BMI Status</span></div>
+            <p className="font-display text-2xl text-primary">{bmi || "N/A"}</p>
+            <p className={`text-[10px] font-bold ${bmiCategory === 'Normal' ? 'text-green-500' : 'text-orange-500'}`}>{bmiCategory.toUpperCase()}</p>
+          </div>
+          <div className="stat-card border-accent/30 bg-accent/5">
+            <div className="flex items-center gap-2 mb-2"><Flame className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Weight Goal</span></div>
+            <p className="font-display text-2xl text-accent">{weightToLose > 0 ? `-${weightToLose}` : weightToLose < 0 ? `+${Math.abs(weightToLose)}` : "0"}</p>
+            <p className="text-[10px] text-muted-foreground">kg to reach ideal ({targetWeight}kg)</p>
           </div>
           <div className="stat-card-green">
             <div className="flex items-center gap-2 mb-2"><Clock className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Minutes</span></div>
             <p className="font-display text-2xl text-primary">0</p>
             <p className="text-xs text-muted-foreground">min trained</p>
+          </div>
+        </div>
+
+        {/* Daily Routine Section - Healthify Style */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl flex items-center gap-2">
+              <Apple className="h-6 w-6 text-primary" /> TODAY'S ROUTINE <span className="text-sm font-normal text-muted-foreground ml-2">({todaysPlan.day})</span>
+            </h2>
+            <Link to="/diet-plans" className="text-xs text-primary hover:underline">View Full Week →</Link>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-4">
+            <div className="stat-card hover:border-primary/50 transition-all flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                <Sun className="h-4 w-4" /> BREAKFAST
+              </div>
+              <p className="text-sm">{todaysPlan.breakfast}</p>
+            </div>
+            <div className="stat-card hover:border-primary/50 transition-all flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                <Apple className="h-4 w-4" /> LUNCH
+              </div>
+              <p className="text-sm">{todaysPlan.lunch}</p>
+            </div>
+            <div className="stat-card hover:border-primary/50 transition-all flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                <Moon className="h-4 w-4" /> DINNER
+              </div>
+              <p className="text-sm">{todaysPlan.dinner}</p>
+            </div>
+            <div className="stat-card border-accent/50 bg-accent/5 hover:border-accent transition-all flex flex-col gap-3">
+              <div className="flex items-center gap-2 text-accent font-semibold text-sm">
+                <Dumbbell className="h-4 w-4" /> WORKOUT
+              </div>
+              <p className="text-sm font-medium">{todaysPlan.workout}</p>
+            </div>
           </div>
         </div>
 
