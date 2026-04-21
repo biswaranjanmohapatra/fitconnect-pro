@@ -129,7 +129,7 @@ export const RazorpayCheckoutModal = ({
               <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-inner w-full flex flex-col items-center">
                 <p className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-tighter">Scan QR to Pay</p>
                 <div className="w-64 h-64 relative bg-gray-100 rounded-lg overflow-hidden border border-gray-100">
-                   <img src="/paytm-qr.jpg" alt="PayTM QR" className="w-full h-full object-contain" />
+                   <img src="/paytm-qr.png" alt="PayTM QR" className="w-full h-full object-contain" />
                 </div>
                 <p className="mt-4 text-sm font-semibold text-gray-700">BISWA RANJAN MOHAPATRA</p>
                 <p className="text-[10px] text-gray-400">Merchant UPI ID: paytmqr...0hc</p>

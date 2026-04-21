@@ -24,15 +24,25 @@ export default function MyEarnings() {
           <div className="flex items-center gap-2 mb-1"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Earned</span></div>
           <p className="font-display text-4xl text-accent">₹{total}</p>
         </div>
-        <div className="stat-card">
+        <div className="stat-card p-0 overflow-hidden">
           {payments.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No earnings yet.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-border/50">
               {payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
-                  <div><p className="text-sm font-medium">{p.description || "Session"}</p><p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p></div>
-                  <span className="text-accent font-semibold">₹{p.amount}</span>
+                <div key={p.id} className="flex items-center justify-between p-6 hover:bg-white/5 transition-colors">
+                  <div className="space-y-1">
+                    <p className="font-medium text-sm">{p.description || "Session Booking"}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+                      {new Date(p.created_at).toLocaleDateString(undefined, { 
+                        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' 
+                      })}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-accent font-display text-2xl font-bold">₹{p.amount}</p>
+                    <p className="text-[8px] text-green-500 font-bold uppercase tracking-tighter">Settled</p>
+                  </div>
                 </div>
               ))}
             </div>

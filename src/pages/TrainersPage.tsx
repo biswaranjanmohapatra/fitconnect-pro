@@ -2,9 +2,15 @@ import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Star, Calendar, Search, Users } from "lucide-react";
+import { Star, Calendar, Search, Users, Clock, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { RazorpayButton } from "@/components/RazorpayButton";
+
+const TIME_SLOTS = [
+  "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", 
+  "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", 
+  "05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"
+];
 
 const trainerEmojis = ["💪", "🧘", "🏋️", "🏃", "⚡", "🥊"];
 
@@ -13,6 +19,8 @@ export default function TrainersPage() {
   const [trainers, setTrainers] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [bookingDate, setBookingDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [busySlots, setBusySlots] = useState<string[]>([]);
   const [bookingTrainerId, setBookingTrainerId] = useState<string | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
 
@@ -22,14 +30,15 @@ export default function TrainersPage() {
 
   const createBooking = async (trainer: any) => {
     if (!user) return;
-    if (!bookingDate) {
-      toast.error("Please select a booking date");
+    if (!selectedTime) {
+      toast.error("Please select a time slot");
       return;
     }
+
     const { data, error } = await supabase.from("trainer_bookings").insert({
       user_id: user.id,
       trainer_id: trainer.user_id,
-      booking_date: bookingDate,
+      booking_date: `${bookingDate} ${selectedTime}`,
       payment_amount: trainer.price_per_session,
       status: "pending",
       payment_status: "pending",
@@ -96,38 +105,101 @@ export default function TrainersPage() {
               </div>
 
               {bookingTrainerId === t.id ? (
-                <div className="space-y-2">
-                  <input type="date" value={bookingDate} onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
-                  {pendingBookingId ? (
-                    <RazorpayButton
-                      amount={t.price_per_session}
-                      description={`Session with ${t.name}`}
-                      trainerId={t.user_id}
-                      type="trainer"
-                      bookingId={pendingBookingId}
-                      onSuccess={() => {
-                        toast.success("Booking confirmed & paid!");
-                        setBookingDate("");
-                        setBookingTrainerId(null);
-                        setPendingBookingId(null);
+                <div className="space-y-4 animate-scale-in">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+                      <Calendar className="h-3 w-3" /> Select Date
+                    </label>
+                    <input 
+                      type="date" 
+                      min={new Date().toISOString().split('T')[0]}
+                      value={bookingDate} 
+                      onChange={async (e) => {
+                        const date = e.target.value;
+                        setBookingDate(date);
+                        setSelectedTime(null);
+                        // Fetch busy slots
+                        const { data } = await supabase
+                          .from("trainer_bookings")
+                          .select("booking_date")
+                          .eq("trainer_id", t.user_id)
+                          .ilike("booking_date", `${date}%`);
+                        
+                        if (data) {
+                          const taken = data.map(b => b.booking_date.split(' ').slice(1).join(' '));
+                          setBusySlots(taken);
+                        }
                       }}
-                      className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2"
-                    >
-                      Pay ₹{t.price_per_session} & Confirm
-                    </RazorpayButton>
+                      className="w-full rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" 
+                    />
+                  </div>
+
+                  {bookingDate && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
+                        <Clock className="h-3 w-3" /> Select Time Slot
+                      </label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {TIME_SLOTS.map(slot => {
+                          const isBusy = busySlots.includes(slot);
+                          const isSelected = selectedTime === slot;
+                          return (
+                            <button
+                              key={slot}
+                              disabled={isBusy}
+                              onClick={() => setSelectedTime(slot)}
+                              className={`text-[10px] py-2 rounded-md border transition-all ${
+                                isBusy 
+                                  ? "bg-muted text-muted-foreground cursor-not-allowed border-transparent" 
+                                  : isSelected
+                                    ? "bg-primary border-primary text-primary-foreground font-bold shadow-lg shadow-primary/20"
+                                    : "bg-secondary border-border text-foreground hover:border-primary/50"
+                              }`}
+                            >
+                              {slot}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {pendingBookingId ? (
+                    <div className="pt-2">
+                      <RazorpayButton
+                        amount={t.price_per_session}
+                        description={`Session with ${t.name} on ${bookingDate} at ${selectedTime}`}
+                        trainerId={t.user_id}
+                        type="trainer"
+                        bookingId={pendingBookingId}
+                        onSuccess={() => {
+                          toast.success("Booking confirmed & paid!");
+                          setBookingDate("");
+                          setSelectedTime(null);
+                          setBookingTrainerId(null);
+                          setPendingBookingId(null);
+                        }}
+                        className="w-full rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                      >
+                        Pay ₹{t.price_per_session} & Confirm
+                      </RazorpayButton>
+                    </div>
                   ) : (
-                    <div className="flex gap-2">
-                      <button onClick={() => createBooking(t)} className="flex-1 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2">
-                        <Calendar className="h-4 w-4" /> Book & Pay
+                    <div className="flex gap-2 pt-2">
+                      <button 
+                        onClick={() => createBooking(t)} 
+                        disabled={!selectedTime}
+                        className="flex-1 rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="h-4 w-4" /> Book & Pay
                       </button>
-                      <button onClick={() => { setBookingTrainerId(null); setPendingBookingId(null); }} className="rounded-lg bg-secondary px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">Cancel</button>
+                      <button onClick={() => { setBookingTrainerId(null); setPendingBookingId(null); setSelectedTime(null); }} className="rounded-lg bg-secondary px-4 py-3 text-sm text-muted-foreground hover:text-foreground">Cancel</button>
                     </div>
                   )}
                 </div>
               ) : (
-                <button onClick={() => { setBookingTrainerId(t.id); setPendingBookingId(null); }}
-                  className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2">
+                <button onClick={() => { setBookingTrainerId(t.id); setPendingBookingId(null); setSelectedTime(null); setBookingDate(""); }}
+                  className="w-full rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
                   <Calendar className="h-4 w-4" /> Book Now
                 </button>
               )}
