@@ -17,6 +17,7 @@ import TrainersPage from "./pages/TrainersPage";
 import ExercisesPage from "./pages/ExercisesPage";
 import Workouts from "./pages/Workouts";
 import DietPlans from "./pages/DietPlans";
+import AIDietPlan from "./pages/AIDietPlan";
 import Community from "./pages/Community";
 import Rewards from "./pages/Rewards";
 import Subscriptions from "./pages/Subscriptions";
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/workouts" element={<ProtectedRoute allowedRoles={["user"]}><Workouts /></ProtectedRoute>} />
             <Route path="/exercises" element={<ProtectedRoute allowedRoles={["user"]}><ExercisesPage /></ProtectedRoute>} />
             <Route path="/diet-plans" element={<ProtectedRoute allowedRoles={["user"]}><DietPlans /></ProtectedRoute>} />
+            <Route path="/ai-diet-plan" element={<ProtectedRoute allowedRoles={["user"]}><AIDietPlan /></ProtectedRoute>} />
             <Route path="/trainers" element={<ProtectedRoute allowedRoles={["user"]}><TrainersPage /></ProtectedRoute>} />
             <Route path="/community" element={<ProtectedRoute allowedRoles={["user"]}><Community /></ProtectedRoute>} />
             <Route path="/rewards" element={<ProtectedRoute allowedRoles={["user"]}><Rewards /></ProtectedRoute>} />
