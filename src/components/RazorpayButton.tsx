@@ -31,6 +31,7 @@ export const RazorpayButton = ({
 
   const handlePaymentSuccessful = async () => {
     if (!user) return;
+    const loadingToast = toast.loading("Confirming payment with database...");
 
     try {
       // Record payment
@@ -45,16 +46,24 @@ export const RazorpayButton = ({
 
       // Update booking if applicable
       if (bookingId) {
-        await supabase
+        const { error } = await supabase
           .from("trainer_bookings")
-          .update({ payment_status: "paid", status: "approved" } as any)
+          .update({ 
+            payment_status: "paid", 
+            status: "approved" 
+          } as any)
           .eq("id", bookingId);
+        
+        if (error) throw error;
       }
 
-      toast.success("Payment recorded successfully! ✅");
+      toast.dismiss(loadingToast);
+      toast.success("Payment successful & Booking confirmed! ✅");
       onSuccess?.();
     } catch (err: any) {
-      toast.error("Payment recorded but error updating: " + err.message);
+      toast.dismiss(loadingToast);
+      toast.error("Payment recorded but booking update failed: " + err.message);
+      console.error("Payment Success Update Error:", err);
     }
   };
 

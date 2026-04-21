@@ -36,13 +36,13 @@ export default function BookingHistory() {
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-medium text-accent font-display">₹{b.payment_amount}</span>
                     <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                      b.status === "approved" || b.payment_status === "paid"
-                        ? "bg-primary/20 text-primary border-primary/30" 
-                        : b.status === "cancelled" 
+                      b.status === "approved" || b.status === "success" || b.status === "paid" || b.payment_status === "paid"
+                        ? "bg-primary/20 text-primary border-primary/30 shadow-[0_0_10px_-3px_rgba(34,197,94,0.3)]" 
+                        : b.status === "cancelled" || b.status === "rejected"
                           ? "bg-destructive/20 text-destructive border-destructive/30" 
                           : "bg-accent/20 text-accent border-accent/20"
                     }`}>
-                      {b.status === "approved" || b.payment_status === "paid" ? "SUCCESS" : b.status.toUpperCase()}
+                      {b.status === "approved" || b.status === "success" || b.status === "paid" || b.payment_status === "paid" ? "SUCCESS" : b.status.toUpperCase()}
                     </span>
                   </div>
                 </div>
