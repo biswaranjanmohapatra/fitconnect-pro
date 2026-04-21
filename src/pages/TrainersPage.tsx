@@ -140,26 +140,58 @@ export default function TrainersPage() {
                         <Clock className="h-3 w-3" /> Select Time Slot
                       </label>
                       <div className="grid grid-cols-3 gap-2">
-                        {TIME_SLOTS.map(slot => {
+                        {TIME_SLOTS.filter(slot => {
                           const isBusy = busySlots.includes(slot);
-                          const isSelected = selectedTime === slot;
-                          return (
+                          if (isBusy) return false; // REMOVE busy slots as requested
+
+                          // If date is today, remove past time slots
+                          const today = new Date().toISOString().split('T')[0];
+                          if (bookingDate === today) {
+                            const [time, modifier] = slot.split(' ');
+                            let [hours, minutes] = time.split(':').map(Number);
+                            if (modifier === 'PM' && hours < 12) hours += 12;
+                            if (modifier === 'AM' && hours === 12) hours = 0;
+                            
+                            const slotDate = new Date();
+                            slotDate.setHours(hours, minutes, 0, 0);
+                            if (slotDate < new Date()) return false;
+                          }
+                          return true;
+                        }).length > 0 ? (
+                          TIME_SLOTS.filter(slot => {
+                            const isBusy = busySlots.includes(slot);
+                            if (isBusy) return false;
+                            
+                            const today = new Date().toISOString().split('T')[0];
+                            if (bookingDate === today) {
+                              const [time, modifier] = slot.split(' ');
+                              let [hours, minutes] = time.split(':').map(Number);
+                              if (modifier === 'PM' && hours < 12) hours += 12;
+                              if (modifier === 'AM' && hours === 12) hours = 0;
+                              const slotDate = new Date();
+                              slotDate.setHours(hours, minutes, 0, 0);
+                              if (slotDate < new Date()) return false;
+                            }
+                            return true;
+                          }).map(slot => (
                             <button
                               key={slot}
-                              disabled={isBusy}
                               onClick={() => setSelectedTime(slot)}
                               className={`text-[10px] py-2 rounded-md border transition-all ${
-                                isBusy 
-                                  ? "bg-muted text-muted-foreground cursor-not-allowed border-transparent" 
-                                  : isSelected
-                                    ? "bg-primary border-primary text-primary-foreground font-bold shadow-lg shadow-primary/20"
-                                    : "bg-secondary border-border text-foreground hover:border-primary/50"
+                                selectedTime === slot
+                                  ? "bg-primary border-primary text-primary-foreground font-bold shadow-lg shadow-primary/20"
+                                  : "bg-secondary border-border text-foreground hover:border-primary/50"
                               }`}
                             >
                               {slot}
                             </button>
-                          );
-                        })}
+                          ))
+                        ) : (
+                          <div className="col-span-3 py-4 text-center bg-destructive/5 border border-destructive/20 rounded-lg">
+                            <p className="text-[10px] font-bold text-destructive uppercase tracking-widest">No slots available for today</p>
+                            <p className="text-[8px] text-muted-foreground mt-1 text-red-500">All slots are booked or have passed</p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
