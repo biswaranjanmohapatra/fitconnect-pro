@@ -42,7 +42,15 @@ export default function PaymentHistory() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold text-accent">₹{p.amount}</span>
-                    <span className={`text-xs px-2 py-1 rounded ${p.status === "paid" ? "bg-primary/20 text-primary" : "bg-accent/20 text-accent"}`}>{p.status}</span>
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
+                      p.status === "paid" || p.status === "success" 
+                        ? "bg-primary/20 text-primary border-primary/30" 
+                        : p.status === "failed" 
+                          ? "bg-destructive/20 text-destructive border-destructive/30" 
+                          : "bg-accent/20 text-accent border-accent/30"
+                    }`}>
+                      {p.status === "paid" ? "SUCCESS" : p.status.toUpperCase()}
+                    </span>
                     <span className="text-xs px-2 py-1 rounded bg-secondary text-muted-foreground">{p.type}</span>
                   </div>
                 </div>
