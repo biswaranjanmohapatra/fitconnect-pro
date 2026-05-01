@@ -4,6 +4,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Dumbbell, Flame, Zap, Calendar, Star, Clock, Users, Pencil, ArrowRight, Target, Apple, Sun, Moon } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getPoints, getStreak } from "@/utils/rewardPoints";
 
 const DAILY_PLANS = [
   {
@@ -60,10 +61,14 @@ const DAILY_PLANS = [
 export default function UserDashboard() {
   const { user, profile } = useAuth();
   const [stats, setStats] = useState({ workouts: 0, calories: 0, avgWorkout: 0, minutes: 0 });
+  const [rewardPts, setRewardPts] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     // Stats are placeholder since we don't have a workouts tracking table yet
+    setRewardPts(getPoints(user.id));
+    setStreakDays(getStreak(user.id));
   }, [user]);
 
   // HealthifyMe Calculations
@@ -218,7 +223,7 @@ export default function UserDashboard() {
                 <Star className="h-6 w-6 text-accent" />
               </div>
               <div>
-                <p className="font-display text-3xl text-accent">0</p>
+              <p className="font-display text-3xl text-accent">{rewardPts}</p>
                 <p className="text-xs text-muted-foreground">Total Points</p>
               </div>
             </div>
@@ -230,7 +235,7 @@ export default function UserDashboard() {
             </h3>
             <div className="flex justify-center mb-4">
               <div className="h-20 w-20 rounded-full border-2 border-border flex flex-col items-center justify-center">
-                <span className="font-display text-2xl">0</span>
+                <span className="font-display text-2xl">{streakDays}</span>
                 <span className="text-[10px] text-muted-foreground">days</span>
               </div>
             </div>

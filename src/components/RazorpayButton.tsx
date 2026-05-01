@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CreditCard } from "lucide-react";
 import { RazorpayCheckoutModal } from "./RazorpayCheckoutModal";
 import { generateOrderId } from "@/utils/receiptGenerator";
+import { awardBookingPoints, awardSubscriptionPoints } from "@/utils/rewardPoints";
 
 interface RazorpayButtonProps {
   amount: number;
@@ -59,8 +60,13 @@ export const RazorpayButton = ({
         if (error) throw error;
       }
 
+      // Award reward points
+      const pts = type === "subscription"
+        ? awardSubscriptionPoints(user.id)
+        : awardBookingPoints(user.id);
+
       toast.dismiss(loadingToast);
-      toast.success("Payment successful & Booking confirmed! ✅");
+      toast.success(`Payment successful & Booking confirmed! ✅ (+${pts} reward points)`);
       onSuccess?.();
     } catch (err: any) {
       toast.dismiss(loadingToast);
