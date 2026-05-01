@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { CreditCard } from "lucide-react";
 import { RazorpayCheckoutModal } from "./RazorpayCheckoutModal";
+import { generateOrderId } from "@/utils/receiptGenerator";
 
 interface RazorpayButtonProps {
   amount: number;
@@ -34,14 +35,15 @@ export const RazorpayButton = ({
     const loadingToast = toast.loading("Confirming payment with database...");
 
     try {
-      // Record payment
+      // Record payment with generated Order ID
+      const orderId = generateOrderId();
       await supabase.from("payments").insert({
         user_id: user.id,
         trainer_id: trainerId || null,
         amount: amount,
         type: type,
         status: "paid",
-        description: `${description} (ID: demo_${Math.random().toString(36).substr(2, 9)})`,
+        description: `${description} | Order: ${orderId}`,
       });
 
       // Update booking if applicable

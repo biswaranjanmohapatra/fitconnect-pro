@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { CreditCard, TrendingUp } from "lucide-react";
+import { CreditCard, TrendingUp, Download, Hash } from "lucide-react";
+import { downloadReceipt, type ReceiptData } from "@/utils/receiptGenerator";
+import { OrderDetailModal } from "@/components/OrderDetailModal";
+import { toast } from "sonner";
 
 export default function PaymentHistory() {
-  const { user, role } = useAuth();
+  const { user, role, profile } = useAuth();
   const [payments, setPayments] = useState<any[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -17,6 +21,48 @@ export default function PaymentHistory() {
   }, [user, role]);
 
   const total = payments.reduce((sum, p) => sum + p.amount, 0);
+
+  /** Extract order ID from description string like "Session ... | Order: EVO-XXXXX-YYYY" */
+  const extractOrderId = (description: string | null): string | null => {
+    if (!description) return null;
+    const match = description.match(/Order:\s*(EVO-[A-Z0-9-]+)/);
+    return match ? match[1] : null;
+  };
+
+  const buildReceiptData = (p: any): ReceiptData => {
+    const orderId = extractOrderId(p.description) || `EVO-${p.id.slice(0, 8).toUpperCase()}`;
+    const desc = p.description?.split(" | Order:")[0] || (p.type === "subscription" ? "Subscription Plan" : "Trainer Session");
+    return {
+      orderId,
+      customerName: profile?.full_name || "Customer",
+      customerEmail: user?.email || "",
+      description: desc,
+      amount: p.amount,
+      date: p.created_at,
+      status: p.status,
+      type: p.type as "trainer" | "subscription",
+    };
+  };
+
+  const handleDownloadReceipt = (p: any) => {
+    downloadReceipt(buildReceiptData(p));
+    toast.success("Receipt opened in new tab!");
+  };
+
+  const handleOrderClick = (p: any) => {
+    const orderId = extractOrderId(p.description) || `EVO-${p.id.slice(0, 8).toUpperCase()}`;
+    const desc = p.description?.split(" | Order:")[0] || (p.type === "subscription" ? "Subscription Plan" : "Trainer Session");
+    setSelectedOrder({
+      orderId,
+      description: desc,
+      amount: p.amount,
+      date: p.created_at,
+      status: p.status,
+      type: p.type,
+      customerName: profile?.full_name || "Customer",
+      customerEmail: user?.email || "",
+    });
+  };
 
   return (
     <DashboardLayout>
@@ -31,34 +77,67 @@ export default function PaymentHistory() {
             <p className="text-center text-muted-foreground py-12">No payments yet.</p>
           ) : (
             <div className="space-y-3">
-              {payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-primary" />
-                    <div>
-                      <p className="text-sm font-medium">{p.description || (p.type === "subscription" ? "Subscription" : "Trainer Session")}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
+              {payments.map((p) => {
+                const orderId = extractOrderId(p.description);
+                const cleanDesc = p.description?.split(" | Order:")[0] || (p.type === "subscription" ? "Subscription" : "Trainer Session");
+                const isPaid = p.status === "paid" || p.status === "success";
+
+                return (
+                  <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-secondary gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <CreditCard className="h-5 w-5 text-primary shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{cleanDesc}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                          <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
+                          {orderId && (
+                            <button
+                              onClick={() => handleOrderClick(p)}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-accent bg-accent/10 px-2 py-0.5 rounded-md border border-accent/20 hover:bg-accent/20 hover:border-accent/40 transition-all cursor-pointer"
+                              title="Click to view order details"
+                            >
+                              <Hash className="h-2.5 w-2.5" />{orderId}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-sm font-semibold text-accent">₹{p.amount}</span>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
+                        isPaid
+                          ? "bg-primary/20 text-primary border-primary/30" 
+                          : p.status === "failed" 
+                            ? "bg-destructive/20 text-destructive border-destructive/30" 
+                            : "bg-accent/20 text-accent border-accent/30"
+                      }`}>
+                        {isPaid ? "SUCCESS" : p.status.toUpperCase()}
+                      </span>
+                      <span className="text-xs px-2 py-1 rounded bg-secondary text-muted-foreground">{p.type}</span>
+                      {isPaid && (
+                        <button
+                          onClick={() => handleDownloadReceipt(p)}
+                          title="Download Receipt"
+                          className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 hover:border-primary/50 transition-all duration-200 hover:shadow-md hover:shadow-primary/10"
+                        >
+                          <Download className="h-3 w-3" />
+                          Receipt
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-accent">₹{p.amount}</span>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                      p.status === "paid" || p.status === "success" 
-                        ? "bg-primary/20 text-primary border-primary/30" 
-                        : p.status === "failed" 
-                          ? "bg-destructive/20 text-destructive border-destructive/30" 
-                          : "bg-accent/20 text-accent border-accent/30"
-                    }`}>
-                      {p.status === "paid" ? "SUCCESS" : p.status.toUpperCase()}
-                    </span>
-                    <span className="text-xs px-2 py-1 rounded bg-secondary text-muted-foreground">{p.type}</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      <OrderDetailModal
+        isOpen={!!selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+        order={selectedOrder}
+      />
     </DashboardLayout>
   );
 }
