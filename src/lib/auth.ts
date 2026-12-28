@@ -25,6 +25,8 @@ export function authErrorMessage(error: unknown): string {
     return "Too many tries. Wait a minute, then try again.";
   if (text.includes("failed to fetch") || text.includes("networkerror") || text.includes("load failed"))
     return "Can't reach the server. Check your connection and try again.";
+  if (text.includes("not_authorized") || text.includes("not authorized"))
+    return "The site can't send email to this address yet. The site owner needs to set up email sending in Supabase.";
   if (text.includes("invalid api key"))
     return "The app isn't connected to its database. The site owner needs to check the Supabase key.";
   return message || "Something went wrong. Try again.";

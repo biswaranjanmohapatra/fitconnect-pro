@@ -15,7 +15,8 @@ npm run dev
 2. **Tables.** Run every file in `supabase/migrations`, oldest first, in the SQL editor (or `supabase link` then `supabase db push`).
 3. **Email links.** Under Authentication, URL Configuration, set the Site URL to the live address and add these redirect URLs for each address you use:
    `/user-login`, `/trainer-login` and `/reset-password`.
-4. **First admin.** Admins can't sign up from the site. Create a normal account, then run:
+4. **Email sending.** Supabase's built-in email only reaches members of your Supabase team. Before the public can sign up, add your own email service under Authentication, SMTP. While testing, you can turn off Confirm email instead.
+5. **First admin.** Admins can't sign up from the site. Create a normal account, then run:
 
 ```sql
 update public.user_roles set role = 'admin'

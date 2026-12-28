@@ -19,6 +19,7 @@ describe("auth helpers", () => {
   it("explains Supabase errors", () => {
     expect(authErrorMessage({ message: "Invalid login credentials" })).toMatch(/don't match/);
     expect(authErrorMessage({ message: "Failed to fetch" })).toMatch(/Can't reach the server/);
+    expect(authErrorMessage({ code: "email_address_not_authorized" })).toMatch(/can't send email/);
     expect(authErrorMessage(new Error("Something specific"))).toBe("Something specific");
     expect(authErrorMessage(undefined)).toMatch(/Something went wrong/);
     expect(isUnconfirmed({ code: "email_not_confirmed" })).toBe(true);
