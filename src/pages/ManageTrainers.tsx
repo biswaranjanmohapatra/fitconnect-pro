@@ -12,16 +12,15 @@ export default function ManageTrainers() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">MANAGE TRAINERS</h1>
+    <DashboardLayout title="Manage trainers">
+      <div className="space-y-6">
         <div className="stat-card">
           {trainers.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No trainers registered.</p>
           ) : (
             <div className="space-y-3">
               {trainers.map((t) => (
-                <div key={t.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                <div key={t.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                   <div className="flex items-center gap-3">
                     <Award className="h-5 w-5 text-accent" />
                     <div>

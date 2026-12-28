@@ -93,3 +93,6 @@ export const contact = {
   phone: "+91 9876543210",
   place: "India",
 };
+
+/** A bigger plan is a heavier bar. */
+export const PLAN_PLATES: Record<string, Tone[]> = { Basic: ["green"], Pro: ["blue", "green"], Elite: ["red", "blue", "green"] };

@@ -58,9 +58,8 @@ export default function BookingHistory() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">BOOKING HISTORY</h1>
+    <DashboardLayout title="Booking history">
+      <div className="space-y-6">
         <div className="stat-card">
           {bookings.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No bookings yet.</p>
@@ -71,7 +70,7 @@ export default function BookingHistory() {
                 const paid = isPaid(b);
 
                 return (
-                  <div key={b.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-secondary gap-3">
+                  <div key={b.id} data-lift className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-secondary gap-3">
                     <div className="flex items-center gap-3 flex-1 min-w-0">
                       <Calendar className="h-5 w-5 text-primary shrink-0" />
                       <div className="min-w-0">

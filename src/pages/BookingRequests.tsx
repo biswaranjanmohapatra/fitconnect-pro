@@ -18,21 +18,18 @@ export default function BookingRequests() {
   useEffect(() => { fetchBookings(); }, [user]);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-4xl">CONFIRMED BOOKINGS</h1>
-          <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold border border-primary/20 animate-pulse">
-            SYSTEM AUTO-ACCEPTED
-          </div>
-        </div>
+    <DashboardLayout
+      title="Confirmed bookings"
+      actions={<span className="inline-block rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">SYSTEM AUTO-ACCEPTED</span>}
+    >
+      <div className="space-y-6">
         <div className="stat-card">
           {bookings.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No confirmed sessions yet.</p>
           ) : (
             <div className="space-y-3">
               {bookings.map((b) => (
-                <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary border border-border/50">
+                <div key={b.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary border border-border/50">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center text-primary">
                       <Calendar className="h-5 w-5" />

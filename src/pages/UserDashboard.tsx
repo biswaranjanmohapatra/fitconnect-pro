@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { supabase } from "@/integrations/supabase/client";
 import { Dumbbell, Flame, Zap, Calendar, Star, Clock, Users, Pencil, ArrowRight, Target, Apple, Sun, Moon } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -57,13 +58,8 @@ export default function UserDashboard() {
   const days = ["M", "T", "W", "T", "F", "S", "S"];
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div>
-          <h1 className="font-display text-4xl">WELCOME, {profile?.full_name?.toUpperCase() || "USER"}</h1>
-          <p className="text-muted-foreground">Track your progress and crush your goals.</p>
-        </div>
-
+    <DashboardLayout title={`Welcome, ${profile?.full_name || "User"}`} subtitle="Track your progress and crush your goals.">
+      <div className="space-y-8">
         {/* Quick Links */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {quickLinks.map((ql) => (
@@ -75,7 +71,7 @@ export default function UserDashboard() {
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <div className="stat-card-green">
             <div className="flex items-center gap-2 mb-2"><Flame className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Workouts</span></div>
             <p className="font-display text-2xl text-primary">0</p>
@@ -93,12 +89,12 @@ export default function UserDashboard() {
           </div>
           <div className="stat-card border-primary/30 bg-primary/5">
             <div className="flex items-center gap-2 mb-2"><Target className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">BMI Status</span></div>
-            <p className="font-display text-2xl text-primary">{bmi || "N/A"}</p>
+            <p className="font-display text-2xl text-primary">{bmi ? <CountUp value={bmi} /> : "N/A"}</p>
             <p className={`text-[10px] font-bold ${bmiCategory === 'Normal' ? 'text-green-500' : 'text-orange-500'}`}>{bmiCategory.toUpperCase()}</p>
           </div>
           <div className="stat-card border-accent/30 bg-accent/5">
             <div className="flex items-center gap-2 mb-2"><Flame className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Weight Goal</span></div>
-            <p className="font-display text-2xl text-accent">{weightToLose > 0 ? `-${weightToLose}` : weightToLose < 0 ? `+${Math.abs(weightToLose)}` : "0"}</p>
+            <p className="font-display text-2xl text-accent"><CountUp value={Math.abs(weightToLose)} prefix={weightToLose > 0 ? "-" : weightToLose < 0 ? "+" : ""} /></p>
             <p className="text-[10px] text-muted-foreground">kg to reach ideal ({targetWeight}kg)</p>
           </div>
           <div className="stat-card-green">
@@ -172,7 +168,7 @@ export default function UserDashboard() {
                 <Star className="h-6 w-6 text-accent" />
               </div>
               <div>
-              <p className="font-display text-3xl text-accent">{rewardPts}</p>
+              <p className="font-display text-3xl text-accent"><CountUp value={rewardPts} /></p>
                 <p className="text-xs text-muted-foreground">Total Points</p>
               </div>
             </div>
@@ -184,7 +180,7 @@ export default function UserDashboard() {
             </h3>
             <div className="flex justify-center mb-4">
               <div className="h-20 w-20 rounded-full border-2 border-border flex flex-col items-center justify-center">
-                <span className="font-display text-2xl">{streakDays}</span>
+                <span className="font-display text-2xl"><CountUp value={streakDays} /></span>
                 <span className="text-[10px] text-muted-foreground">days</span>
               </div>
             </div>

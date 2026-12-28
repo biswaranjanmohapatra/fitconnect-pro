@@ -12,16 +12,15 @@ export default function AllBookings() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">ALL BOOKINGS</h1>
+    <DashboardLayout title="All bookings">
+      <div className="space-y-6">
         <div className="stat-card">
           {bookings.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No bookings yet.</p>
           ) : (
             <div className="space-y-3">
               {bookings.map((b) => (
-                <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                <div key={b.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 text-primary" />
                     <div>

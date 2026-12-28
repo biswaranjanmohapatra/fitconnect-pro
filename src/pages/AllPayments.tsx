@@ -12,16 +12,15 @@ export default function AllPayments() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">ALL PAYMENTS</h1>
+    <DashboardLayout title="All payments">
+      <div className="space-y-6">
         <div className="stat-card">
           {payments.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No payments yet.</p>
           ) : (
             <div className="space-y-3">
               {payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                <div key={p.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                   <div className="flex items-center gap-3">
                     <CreditCard className="h-5 w-5 text-primary" />
                     <div>

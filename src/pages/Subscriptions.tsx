@@ -1,5 +1,8 @@
 import React from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
+import { Rack } from "@/components/motion/Rack";
+import { PLAN_PLATES } from "@/content/landing";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -74,40 +77,28 @@ export default function Subscriptions() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/30 px-4 py-1.5 text-sm text-primary mb-4">
-            <Crown className="h-4 w-4" /> Subscription Plans
-          </span>
-          <h1 className="font-display text-5xl mt-4">CHOOSE YOUR PLAN</h1>
-          <p className="text-muted-foreground mt-2 max-w-lg mx-auto">
-            Unlock your fitness potential with the right plan.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+    <DashboardLayout title="Choose your plan" subtitle="Unlock your fitness potential with the right plan.">
+      <div className="space-y-8">
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {plans.map((plan) => (
-            <div key={plan.name} className={`stat-card relative ${plan.color} ${plan.popular ? "border-primary" : ""}`}>
+            <div key={plan.name} className={`stat-card relative flex flex-col ${plan.color} ${plan.popular ? "border-primary" : ""}`}>
               {plan.popular && (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
                   Most Popular
                 </span>
               )}
-              <div className="flex items-center gap-3 mb-2 mt-2">
+              <Rack tones={PLAN_PLATES[plan.name]} className="mt-1 h-14" />
+              <div className="flex items-center gap-3 mb-2 mt-4">
                 <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${plan.popular ? "bg-primary/20" : plan.name === "Elite" ? "bg-accent/20" : "bg-secondary"}`}>
                   <plan.icon className={`h-5 w-5 ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : "text-foreground"}`} />
                 </div>
-                <div>
-                  <h3 className="font-display text-xl">{plan.name.toUpperCase()}</h3>
-                  <p className={`text-sm font-semibold ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : ""}`}>₹{plan.price} / month</p>
-                </div>
+                <h3 className="font-display text-2xl">{plan.name.toUpperCase()}</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-4">{plan.description}</p>
               <div className="space-y-2 mb-6">
-                {plan.features.map((f) => (
+                {plan.features.map((f, i) => (
                   <div key={f} className="flex items-center gap-2 text-sm">
-                    <Check className={`h-4 w-4 ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : "text-muted-foreground"}`} />
+                    <Check style={{ "--i": i } as React.CSSProperties} className={`tick h-4 w-4 shrink-0 ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : "text-muted-foreground"}`} />
                     {f}
                   </div>
                 ))}
@@ -115,7 +106,7 @@ export default function Subscriptions() {
               <div className="mt-auto">
                 <p className="text-center mb-3">
                   <span className="text-muted-foreground text-sm">₹ </span>
-                  <span className={`font-display text-3xl ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : ""}`}>{plan.price}</span>
+                  <span className={`font-display text-5xl ${plan.popular ? "text-primary" : plan.name === "Elite" ? "text-accent" : ""}`}><CountUp value={plan.price} /></span>
                   <span className="text-muted-foreground text-sm"> /month</span>
                 </p>
                 {activePlan ? (

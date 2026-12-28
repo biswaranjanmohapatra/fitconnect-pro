@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useFlip } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Star, Calendar, Search, Users, Clock, CheckCircle2 } from "lucide-react";
@@ -56,23 +57,19 @@ export default function TrainersPage() {
     t.specialty.toLowerCase().includes(search.toLowerCase())
   );
 
-  return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div className="text-center">
-          <h1 className="font-display text-5xl">FIND YOUR COACH</h1>
-          <p className="text-muted-foreground mt-2 max-w-lg mx-auto">
-            Browse certified trainers, view their specialties and pricing, then book a session.
-          </p>
-        </div>
+  const gridRef = useRef<HTMLDivElement>(null);
+  useFlip(gridRef, filtered.map((t) => t.id).join());
 
+  return (
+    <DashboardLayout title="Find your coach" subtitle="Browse certified trainers, view their specialties and pricing, then book a session.">
+      <div className="space-y-8">
         <div className="max-w-2xl mx-auto relative">
           <Search className="absolute left-4 top-3.5 h-5 w-5 text-muted-foreground" />
           <input type="text" placeholder="Search by name, specialty..." value={search} onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-xl border border-border bg-secondary pl-12 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div ref={gridRef} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((t, i) => (
             <div key={t.id} className="stat-card hover:border-primary/50 transition-all overflow-hidden">
               <div className="bg-gradient-to-br from-primary/10 to-primary/5 -mx-5 -mt-5 p-8 flex justify-center mb-4">

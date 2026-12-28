@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { Search, Dumbbell } from "lucide-react";
+import { useFlip } from "@/lib/motion";
+import { ChevronDown, Search, Dumbbell } from "lucide-react";
 
 const exercises = [
   { name: "Push-Up", category: "Chest", level: "Beginner", muscles: ["Pectorals", "Triceps", "Anterior Deltoid"], instructions: "Start in plank position, lower chest to ground, push back up." },
@@ -33,14 +34,12 @@ export default function ExercisesPage() {
     return true;
   });
 
-  return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="text-center">
-          <h1 className="font-display text-5xl">MASTER EVERY MOVE</h1>
-          <p className="text-muted-foreground mt-2">Browse exercises by muscle group, search, and learn proper form.</p>
-        </div>
+  const gridRef = useRef<HTMLDivElement>(null);
+  useFlip(gridRef, filtered.map((e) => e.name).join());
 
+  return (
+    <DashboardLayout title="Master every move" subtitle="Browse exercises by muscle group, search, and learn proper form.">
+      <div className="space-y-6">
         <div className="relative max-w-2xl mx-auto">
           <Search className="absolute left-4 top-3 h-5 w-5 text-muted-foreground" />
           <input type="text" placeholder="Search exercises..." value={search} onChange={(e) => setSearch(e.target.value)}
@@ -58,7 +57,8 @@ export default function ExercisesPage() {
           ))}
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4">
+        <div ref={gridRef} className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.length === 0 && <p className="col-span-full py-12 text-center text-muted-foreground">No exercises match. Try another muscle group or level.</p>}
           {filtered.map((e) => (
             <div key={e.name} className="stat-card border-t-2 border-t-primary">
               <div className="flex items-center justify-between mb-2">
@@ -78,10 +78,13 @@ export default function ExercisesPage() {
                   <span key={m} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{m}</span>
                 ))}
               </div>
-              <button onClick={() => setExpanded(expanded === e.name ? null : e.name)} className="text-xs text-primary flex items-center gap-1">
-                Instructions {expanded === e.name ? "↑" : "↓"}
+              <button onClick={() => setExpanded(expanded === e.name ? null : e.name)} aria-expanded={expanded === e.name} className="focus-ring flex items-center gap-1 rounded text-sm font-medium text-primary">
+                Instructions
+                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform duration-300 ${expanded === e.name ? "rotate-180" : ""}`} />
               </button>
-              {expanded === e.name && <p className="text-xs text-muted-foreground mt-2 p-2 bg-secondary rounded">{e.instructions}</p>}
+              <div className="fold" data-open={expanded === e.name}>
+                <div><p className="mt-2 rounded bg-secondary p-3 text-sm text-muted-foreground">{e.instructions}</p></div>
+              </div>
             </div>
           ))}
         </div>

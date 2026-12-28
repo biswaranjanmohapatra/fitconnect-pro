@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { useAuth } from "@/contexts/AuthContext";
 import { Star, Gift, Trophy, Target, Watch, BadgeIndianRupee, Percent, CheckCircle, Flame, Clock, TrendingUp, ArrowUp, ArrowDown, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -98,43 +99,40 @@ export default function Rewards() {
   const nextMilestone = streakMilestones.find(m => streak < m) || 30;
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-4xl">REWARDS</h1>
-            <p className="text-muted-foreground">Earn points, unlock discounts, claim prizes.</p>
-          </div>
-          {/* Daily Check-in Button */}
-          <button
-            onClick={handleCheckin}
-            disabled={!canCheckin}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
-              canCheckin
-                ? "bg-gradient-to-r from-primary to-emerald-400 text-primary-foreground shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:scale-[1.02] active:scale-95"
-                : "bg-secondary text-muted-foreground cursor-not-allowed opacity-60"
-            } ${checkinAnimation ? "animate-bounce" : ""}`}
-          >
-            <CheckCircle className="h-5 w-5" />
-            {canCheckin ? "DAILY CHECK-IN" : "✓ CHECKED IN TODAY"}
-          </button>
-        </div>
-
+    <DashboardLayout
+      title="Rewards"
+      subtitle="Earn points, unlock discounts, claim prizes."
+      actions={
+        <button
+          onClick={handleCheckin}
+          disabled={!canCheckin}
+          className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+            canCheckin
+              ? "bg-gradient-to-r from-primary to-emerald-400 text-primary-foreground shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:scale-[1.02] active:scale-95"
+              : "bg-secondary text-muted-foreground cursor-not-allowed opacity-60"
+          } ${checkinAnimation ? "animate-bounce" : ""}`}
+        >
+          <CheckCircle className="h-5 w-5" />
+          {canCheckin ? "DAILY CHECK-IN" : "✓ CHECKED IN TODAY"}
+        </button>
+      }
+    >
+      <div className="space-y-8">
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="stat-card-yellow text-center py-6">
             <Star className="h-8 w-8 text-accent mx-auto mb-2" />
-            <p className="font-display text-3xl text-accent">{points}</p>
+            <p className="font-display text-3xl text-accent"><CountUp value={points} /></p>
             <p className="text-xs text-muted-foreground mt-1">Total Points</p>
           </div>
           <div className="stat-card text-center py-6">
             <Gift className="h-8 w-8 text-primary mx-auto mb-2" />
-            <p className="font-display text-3xl text-primary">{totalRedeemed}</p>
+            <p className="font-display text-3xl text-primary"><CountUp value={totalRedeemed} /></p>
             <p className="text-xs text-muted-foreground mt-1">Points Redeemed</p>
           </div>
           <div className="stat-card text-center py-6">
             <Trophy className="h-8 w-8 text-accent mx-auto mb-2" />
-            <p className="font-display text-3xl text-accent">{achievementCount}</p>
+            <p className="font-display text-3xl text-accent"><CountUp value={achievementCount} /></p>
             <p className="text-xs text-muted-foreground mt-1">Achievements</p>
           </div>
           <div className="stat-card text-center py-6 relative overflow-hidden">
@@ -159,7 +157,7 @@ export default function Rewards() {
           </div>
           <div className="w-full h-3 bg-secondary rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 transition-all duration-700 ease-out"
+              className="fill-bar h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 transition-all duration-700 ease-out"
               style={{ width: `${Math.min(100, (streak / nextMilestone) * 100)}%` }}
             />
           </div>
@@ -179,7 +177,7 @@ export default function Rewards() {
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
             {TASKS.map((task) => (
-              <div key={task.label} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">
+              <div key={task.label} data-lift className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">
                 <div className="h-10 w-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
                   <task.icon className="h-5 w-5 text-primary" />
                 </div>
@@ -221,12 +219,12 @@ export default function Rewards() {
             {REWARDS.map(reward => {
               const canAfford = points >= reward.cost;
               return (
-                <div key={reward.id} className={`flex gap-4 p-4 rounded-xl border bg-card transition-all ${canAfford ? "border-primary/50 hover:border-primary hover:shadow-lg hover:shadow-primary/5" : "border-border opacity-70"}`}>
+                <div key={reward.id} data-lift className={`flex min-w-0 gap-4 p-4 rounded-xl border bg-card transition-all ${canAfford ? "border-primary/50 hover:border-primary hover:shadow-lg hover:shadow-primary/5" : "border-border opacity-70"}`}>
                   <div className={`h-16 w-16 shrink-0 rounded-xl flex items-center justify-center border ${canAfford ? "bg-primary/10 border-primary/20" : "bg-secondary border-border"}`}>
                     <reward.icon className={`h-8 w-8 ${canAfford ? "text-primary" : "text-muted-foreground"}`} />
                   </div>
-                  <div className="flex-1 flex flex-col justify-center">
-                    <div className="flex justify-between items-start mb-1">
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                    <div className="mb-1 flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
                       <h3 className="font-semibold text-lg leading-tight">{reward.title}</h3>
                       <span className={`flex shrink-0 items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-md ${canAfford ? "text-accent bg-accent/10" : "text-muted-foreground bg-secondary"}`}>
                         <Star className={`h-3 w-3 ${canAfford ? "fill-accent" : ""}`} /> {reward.cost}
@@ -237,11 +235,11 @@ export default function Rewards() {
                       <p className="text-[10px] text-muted-foreground mt-1">Need {reward.cost - points} more points</p>
                     )}
                   </div>
-                  <div className="flex shrink-0 items-center justify-center border-l border-border/50 pl-4 ml-2">
+                  <div className="flex shrink-0 items-center justify-center border-l border-border/50 pl-3 sm:ml-2 sm:pl-4">
                     <button
                       onClick={() => handleClaimReward(reward)}
                       disabled={!canAfford}
-                      className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+                      className={`px-3 py-2 sm:px-4 text-sm font-semibold rounded-lg transition-all ${
                         canAfford
                           ? "text-primary border border-primary/20 hover:bg-primary hover:text-primary-foreground"
                           : "text-muted-foreground border border-border cursor-not-allowed"
@@ -267,7 +265,7 @@ export default function Rewards() {
             ) : (
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
                 {history.map((h) => (
-                  <div key={h.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+                  <div key={h.id} data-lift className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <div className={`h-8 w-8 rounded-full flex items-center justify-center ${h.type === "earned" ? "bg-primary/20" : "bg-accent/20"}`}>
                         {h.type === "earned" ? <ArrowUp className="h-4 w-4 text-primary" /> : <ArrowDown className="h-4 w-4 text-accent" />}

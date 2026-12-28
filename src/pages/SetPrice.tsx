@@ -26,9 +26,8 @@ export default function SetPrice() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="max-w-md mx-auto space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">SET YOUR PRICE</h1>
+    <DashboardLayout title="Set your price">
+      <div className="max-w-md mx-auto space-y-6">
         <div className="stat-card space-y-4">
           <label className="text-sm text-muted-foreground">Price per session (₹)</label>
           <div className="relative">

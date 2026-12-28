@@ -1,16 +1,19 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Check, Mail, MapPin, Phone } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navbar } from "@/components/Navbar";
 import { Logo } from "@/components/Logo";
 import { BarbellStage } from "@/components/landing/BarbellStage";
-import { PlateStack } from "@/components/landing/PlateStack";
+import { CountUp } from "@/components/motion/CountUp";
+import { Rack } from "@/components/motion/Rack";
+import { ScrubText } from "@/components/motion/ScrubText";
 import { cn } from "@/lib/utils";
+import { useLift } from "@/lib/motion";
 import { homeForRole } from "@/lib/auth";
 import { DAILY_PLANS } from "@/content/dailyPlans";
-import { coaches, contact, hero, members, pricing, week, type Tone } from "@/content/landing";
+import { coaches, contact, hero, members, PLAN_PLATES, pricing, week } from "@/content/landing";
 
-const STACKS: Record<string, Tone[]> = { Basic: ["green"], Pro: ["blue", "green"], Elite: ["red", "blue", "green"] };
 /** Monday first; DAILY_PLANS is indexed from Sunday. */
 const WEEK = [...DAILY_PLANS.slice(1), DAILY_PLANS[0]];
 
@@ -18,6 +21,8 @@ const sectionTitle = "type-wide text-[clamp(2rem,4.4vw,4rem)]";
 
 export default function Index() {
   const { user, role } = useAuth();
+  const mainRef = useRef<HTMLElement>(null);
+  useLift(mainRef);
   const today = DAILY_PLANS[new Date().getDay()].day;
   const isMember = !role || role === "user";
   const action = user
@@ -27,12 +32,12 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar overlay />
-      <main>
+      <main ref={mainRef}>
         <BarbellStage action={action} signedIn={!!user} />
 
         <section id="week" className="container scroll-mt-20 py-24 lg:py-36">
           <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-            <h2 className={sectionTitle}>{week.title}</h2>
+            <h2 data-lift className={sectionTitle}>{week.title}</h2>
             <p className="max-w-[46ch] text-lg leading-relaxed text-muted-foreground lg:justify-self-end">{week.text}</p>
           </div>
 
@@ -43,6 +48,7 @@ export default function Index() {
               return (
                 <li
                   key={plan.day}
+                  data-lift
                   aria-current={isToday ? "date" : undefined}
                   className={cn(
                     "grid gap-x-8 gap-y-2 border-b border-border py-5 lg:grid-cols-[8rem_1fr_1.7fr] lg:items-baseline",
@@ -68,20 +74,20 @@ export default function Index() {
         {isMember && (
           <section id="plans" className="scroll-mt-20 border-y border-border bg-card">
             <div className="container py-24 lg:py-32">
-              <h2 className={sectionTitle}>{pricing.title}</h2>
+              <h2 data-lift className={sectionTitle}>{pricing.title}</h2>
               <p className="mt-4 text-lg text-muted-foreground">{pricing.text}</p>
 
               <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-border bg-border lg:mt-16 lg:grid-cols-3">
                 {pricing.plans.map((plan) => (
                   <article key={plan.name} className={cn("flex flex-col bg-background p-7 sm:p-9", `tone-${plan.tone}`)}>
                     <div className="flex items-start justify-between gap-4">
-                      <PlateStack tones={STACKS[plan.name]} />
+                      <Rack tones={PLAN_PLATES[plan.name]} />
                       {plan.popular && <span className="rounded bg-tone px-2 py-1 text-xs font-semibold text-tone-foreground">Most popular</span>}
                     </div>
                     <h3 className="type-wide mt-8 text-2xl">{plan.name}</h3>
                     <p className="mt-2 text-muted-foreground">{plan.summary}</p>
                     <p className="mt-6 flex items-baseline gap-2">
-                      <span className="type-wide text-5xl tabular-nums">₹{plan.price}</span>
+                      <span className="type-wide text-5xl tabular-nums"><CountUp value={plan.price} prefix="₹" /></span>
                       <span className="text-sm text-muted-foreground">a month</span>
                     </p>
                     <ul className="mb-9 mt-7 space-y-2.5">
@@ -109,11 +115,11 @@ export default function Index() {
         )}
 
         <section className="container py-24 lg:py-32">
-          <h2 className={sectionTitle}>{members.title}</h2>
+          <h2 data-lift className={sectionTitle}>{members.title}</h2>
           <div className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-10">
             {members.quotes.map((member) => (
               <figure key={member.name}>
-                <blockquote className="text-xl leading-snug">“{member.quote}”</blockquote>
+                <blockquote className="text-xl leading-snug"><ScrubText>{`“${member.quote}”`}</ScrubText></blockquote>
                 <figcaption className="mt-5 text-sm font-semibold text-muted-foreground">{member.name}</figcaption>
               </figure>
             ))}
@@ -123,7 +129,7 @@ export default function Index() {
         {!user && (
           <section id="coaches" className="tone-yellow scroll-mt-20 bg-tone text-tone-foreground">
             <div className="container grid gap-8 py-16 lg:grid-cols-[1fr_1.1fr] lg:items-end lg:py-24">
-              <h2 className="type-wide text-[clamp(2.75rem,8vw,7rem)]">{coaches.title}</h2>
+              <h2 data-lift className="type-wide text-[clamp(2.75rem,8vw,7rem)]">{coaches.title}</h2>
               <div>
                 <p className="max-w-[44ch] text-lg leading-relaxed">{coaches.text}</p>
                 <Link
