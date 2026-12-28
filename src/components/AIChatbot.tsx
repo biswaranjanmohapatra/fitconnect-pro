@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Bot, User } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 interface Message {
   role: "user" | "bot";
@@ -38,6 +39,7 @@ const getResponse = (input: string): string => {
 };
 
 export const AIChatbot = () => {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { role: "bot", content: "Hey! 👋 I'm your AI fitness coach. Ask me anything about workouts, diet, or training!" },
@@ -61,11 +63,15 @@ export const AIChatbot = () => {
     }, 600);
   };
 
+  // Keep the sign-in forms clear.
+  if (/-login$|^\/reset-password$/.test(pathname)) return null;
+
   return (
     <>
       {/* FAB */}
       <button
         onClick={() => setOpen(!open)}
+        aria-label={open ? "Close fitness coach chat" : "Open fitness coach chat"}
         className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:opacity-90 flex items-center justify-center transition-all hover:scale-105"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
@@ -73,7 +79,7 @@ export const AIChatbot = () => {
 
       {/* Chat Window */}
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 w-[380px] max-h-[520px] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div className="fixed bottom-24 right-6 z-50 w-[min(380px,calc(100vw-3rem))] max-h-[520px] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden animate-fade-in">
           {/* Header */}
           <div className="bg-primary/10 border-b border-border px-5 py-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">

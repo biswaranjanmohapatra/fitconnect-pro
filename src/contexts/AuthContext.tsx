@@ -1,14 +1,16 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import type { AppRole } from "@/lib/auth";
 
-type AppRole = "user" | "trainer" | "admin";
+type Profile = { full_name: string; avatar_url: string | null };
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
-  profile: { full_name: string; avatar_url: string | null } | null;
+  profile: Profile | null;
+  /** True until the session is known and, when signed in, the role has been looked up. */
   loading: boolean;
   signOut: () => Promise<void>;
 }
@@ -24,59 +26,59 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [role, setRole] = useState<AppRole | null>(null);
-  const [profile, setProfile] = useState<{ full_name: string; avatar_url: string | null } | null>(null);
-  const [loading, setLoading] = useState(true);
+type Account = { userId: string; role: AppRole | null; profile: Profile | null };
 
-  const fetchUserData = async (userId: string) => {
-    const [roleRes, profileRes] = await Promise.all([
-      supabase.rpc("get_user_role", { _user_id: userId }),
-      supabase.from("profiles").select("full_name, avatar_url").eq("user_id", userId).single(),
-    ]);
-    if (roleRes.data) setRole(roleRes.data as AppRole);
-    if (profileRes.data) setProfile(profileRes.data);
-  };
+async function fetchAccount(userId: string): Promise<Account> {
+  const [roleRes, profileRes] = await Promise.all([
+    supabase.rpc("get_user_role", { _user_id: userId }),
+    supabase.from("profiles").select("full_name, avatar_url").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (roleRes.error) console.error("Could not load account role:", roleRes.error.message);
+  return { userId, role: (roleRes.data as AppRole | null) ?? null, profile: profileRes.data ?? null };
+}
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [session, setSession] = useState<Session | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          setTimeout(() => fetchUserData(session.user.id), 0);
-        } else {
-          setRole(null);
-          setProfile(null);
-        }
-        setLoading(false);
-      }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserData(session.user.id);
-      }
-      setLoading(false);
+    // Fires once with the stored session, then on every sign-in, sign-out and refresh.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      setSessionReady(true);
     });
-
     return () => subscription.unsubscribe();
   }, []);
 
-  const signOut = async () => {
+  const user = session?.user ?? null;
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) {
+      setAccount(null);
+      return;
+    }
+    let cancelled = false;
+    fetchAccount(userId)
+      .catch((): Account => ({ userId, role: null, profile: null }))
+      .then((next) => { if (!cancelled) setAccount(next); });
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut();
-    setUser(null);
     setSession(null);
-    setRole(null);
-    setProfile(null);
-  };
+  }, []);
+
+  // An account loaded for someone else (a quick switch of users) doesn't count.
+  const current = account && account.userId === userId ? account : null;
+  const loading = !sessionReady || (!!userId && !current);
 
   return (
-    <AuthContext.Provider value={{ user, session, role, profile, loading, signOut }}>
+    <AuthContext.Provider
+      value={{ user, session, role: current?.role ?? null, profile: current?.profile ?? null, loading, signOut }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -7,15 +7,15 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: "var(--gutter)",
       screens: {
         "2xl": "1400px",
       },
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Bebas Neue', 'sans-serif'],
+        sans: ['Archivo Variable', 'sans-serif'],
+        display: ['Archivo Variable', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -50,6 +50,11 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        tone: {
+          DEFAULT: "hsl(var(--tone) / <alpha-value>)",
+          ink: "hsl(var(--tone-ink) / <alpha-value>)",
+          foreground: "hsl(var(--tone-foreground) / <alpha-value>)",
         },
         trainer: "hsl(var(--trainer))",
         admin: "hsl(var(--admin))",
