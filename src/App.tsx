@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { useLayoutEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -10,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import UserLogin from "./pages/UserLogin";
 import TrainerLogin from "./pages/TrainerLogin";
 import AdminLogin from "./pages/AdminLogin";
+import ResetPassword from "./pages/ResetPassword";
 import UserDashboard from "./pages/UserDashboard";
 import TrainerDashboard from "./pages/TrainerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -35,17 +37,30 @@ import { AIChatbot } from "./components/AIChatbot";
 
 const queryClient = new QueryClient();
 
+/** New pages open at the top; back and forward keep their place. */
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigation !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, navigation]);
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner />
       <BrowserRouter>
+        <ScrollToTop />
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/user-login" element={<UserLogin />} />
             <Route path="/trainer-login" element={<TrainerLogin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
+
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             {/* User routes */}
             <Route path="/dashboard" element={<ProtectedRoute allowedRoles={["user"]}><UserDashboard /></ProtectedRoute>} />

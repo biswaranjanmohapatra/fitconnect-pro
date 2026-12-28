@@ -1,51 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+@import '@fontsource-variable/archivo/wdth.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 @layer base {
   :root {
-    --background: 220 20% 7%;
-    --foreground: 0 0% 95%;
+    --background: 210 14% 6%;
+    --foreground: 90 8% 93%;
 
-    --card: 220 20% 10%;
+    --card: 210 12% 9%;
     --card-foreground: 0 0% 95%;
 
-    --popover: 220 20% 10%;
+    --popover: 210 12% 9%;
     --popover-foreground: 0 0% 95%;
 
-    --primary: 145 80% 42%;
-    --primary-foreground: 220 20% 7%;
+    --primary: 147 62% 44%;
+    --primary-foreground: 210 14% 6%;
 
-    --secondary: 220 15% 16%;
+    --secondary: 210 10% 15%;
     --secondary-foreground: 0 0% 90%;
 
-    --muted: 220 15% 14%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 210 10% 13%;
+    --muted-foreground: 210 7% 62%;
 
-    --accent: 45 100% 50%;
-    --accent-foreground: 220 20% 7%;
+    --accent: 46 96% 54%;
+    --accent-foreground: 210 14% 6%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 145 80% 42%;
+    --border: 210 9% 19%;
+    --input: 210 9% 19%;
+    --ring: 147 62% 44%;
 
     --radius: 0.75rem;
+    --gutter: clamp(1.25rem, 4vw, 2rem);
 
-    --sidebar-background: 220 20% 9%;
+    --sidebar-background: 210 12% 8%;
     --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 145 80% 42%;
-    --sidebar-primary-foreground: 220 20% 7%;
-    --sidebar-accent: 220 15% 14%;
+    --sidebar-primary: 147 62% 44%;
+    --sidebar-primary-foreground: 210 14% 6%;
+    --sidebar-accent: 210 10% 13%;
     --sidebar-accent-foreground: 0 0% 90%;
-    --sidebar-border: 220 15% 18%;
-    --sidebar-ring: 145 80% 42%;
+    --sidebar-border: 210 9% 19%;
+    --sidebar-ring: 147 62% 44%;
 
-    --trainer: 45 100% 50%;
-    --admin: 0 72% 51%;
+    --trainer: 46 96% 54%;
+    --admin: 5 76% 55%;
   }
 }
 
@@ -56,16 +57,102 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-family: 'Inter', sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Bebas Neue', sans-serif;
-    letter-spacing: 0.05em;
+  html {
+    background: hsl(var(--background));
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  /* One family, two widths: condensed for app headings, expanded for the brand voice. */
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Archivo Variable', sans-serif;
+    font-stretch: 68%;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
   }
 }
 
 @layer components {
+  .type-wide {
+    font-family: 'Archivo Variable', sans-serif;
+    font-stretch: 122%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground;
+  }
+
+  /* Pinned barbell stage: words left of the plates on wide screens, under them on tall ones. */
+  .stage-scrim {
+    background: linear-gradient(90deg, rgb(13 15 17 / 0.92) 0%, rgb(13 15 17 / 0.72) 30%, transparent 58%);
+    pointer-events: none;
+  }
+  .stage-scrim-lift {
+    background: linear-gradient(0deg, rgb(13 15 17 / 0.95) 0%, rgb(13 15 17 / 0.6) 30%, transparent 55%);
+    pointer-events: none;
+  }
+  .stage-copy {
+    position: absolute;
+    inset: 4rem var(--gutter) 9rem;
+    display: grid;
+    align-items: center;
+    pointer-events: none;
+  }
+  .stage-block {
+    grid-area: 1 / 1;
+    max-width: 40rem;
+    will-change: transform, opacity;
+  }
+  .stage-block > * { pointer-events: auto; }
+  @media (min-width: 1024px) {
+    .stage-block { max-width: 44%; }
+  }
+  @media (max-aspect-ratio: 17/20) {
+    .stage-scrim { background: linear-gradient(0deg, rgb(13 15 17 / 0.96) 0%, rgb(13 15 17 / 0.8) 38%, transparent 60%); }
+    .stage-copy { bottom: 7.25rem; align-items: end; }
+  }
+
+  .auth-input {
+    @apply h-12 w-full rounded-lg border border-border bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/70;
+    transition: border-color 200ms;
+  }
+  .auth-input:hover { border-color: hsl(210 8% 30%); }
+  .auth-input:focus { outline: 2px solid hsl(var(--tone)); outline-offset: -1px; border-color: transparent; }
+
+  /* The plate rolls in from the right and is cropped by the edge of the screen. */
+  .auth-plate {
+    @apply pointer-events-none absolute;
+    top: -9.5rem;
+    right: -8rem;
+    width: 21rem;
+    aspect-ratio: 1;
+  }
+  .auth-plate__img {
+    @apply h-full w-full;
+    animation: plate-roll 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .auth-plate__busy { animation: plate-spin 1.4s linear infinite; }
+  @media (min-width: 1024px) {
+    .auth-plate {
+      position: fixed;
+      top: 50%;
+      right: -14vw;
+      width: max(62vw, 104vh);
+      max-width: 74vw;
+      translate: 0 -50%;
+    }
+  }
+
   .stat-card {
     @apply rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/30;
   }
@@ -110,6 +197,24 @@
     @apply bg-primary text-primary-foreground border-primary;
   }
 }
+
+@keyframes plate-roll {
+  from { opacity: 0; transform: translateX(28%) rotate(70deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plate-spin {
+  to { transform: rotate(-360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-plate__img, .auth-plate__busy { animation: none; }
+}
+
+/* Outside @layer so Tailwind keeps every tone, including ones only built in code. */
+/* Competition plate colours. --tone fills, --tone-ink is readable as text. */
+.tone-green { --tone: 147 62% 44%; --tone-ink: 147 58% 52%; --tone-foreground: 210 14% 6%; }
+.tone-yellow { --tone: 46 96% 54%; --tone-ink: 46 96% 58%; --tone-foreground: 210 14% 6%; }
+.tone-red { --tone: 4 74% 48%; --tone-ink: 5 86% 68%; --tone-foreground: 0 0% 100%; }
+.tone-blue { --tone: 214 78% 50%; --tone-ink: 212 92% 68%; --tone-foreground: 0 0% 100%; }
 
 /* ── Avatar Glow Animations ── */
 .avatar-glow-admin {
