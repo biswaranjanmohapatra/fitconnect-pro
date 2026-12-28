@@ -47,18 +47,8 @@ export default function AIDietPlan() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
-        <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
-            <Bot className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="font-display text-4xl">AI DIET PLAN</h1>
-            <p className="text-muted-foreground">Generate a customized nutrition plan instantly.</p>
-          </div>
-        </div>
-
+    <DashboardLayout title="AI diet plan" subtitle="Generate a customized nutrition plan instantly.">
+      <div className="space-y-6 max-w-4xl mx-auto">
         <div className="grid md:grid-cols-2 gap-6 items-start">
           <div className="stat-card backdrop-blur-sm bg-card/50 border border-border/50">
             <form onSubmit={handleGenerate} className="space-y-4">
@@ -175,7 +165,7 @@ export default function AIDietPlan() {
             )}
 
             {result && (
-              <div className="space-y-4 animate-fade-in">
+              <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="stat-card bg-primary/10 border-primary/20">
                     <p className="text-sm text-muted-foreground">Daily Calories</p>

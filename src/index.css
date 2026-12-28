@@ -153,8 +153,62 @@
     }
   }
 
+  /* Page title on a platform: the bottom border is the floor the plate rolls on. */
+  .page-hero {
+    @apply relative flex min-h-[11.5rem] items-center overflow-hidden border-b border-border py-9 sm:min-h-[14rem] lg:min-h-[16rem];
+  }
+  .page-hero__plate {
+    @apply pointer-events-none absolute bottom-0 aspect-square;
+    width: clamp(6rem, 24vw, 13.5rem);
+    right: max(var(--gutter), calc((100vw - 1400px) / 2 + var(--gutter)));
+  }
+  .page-hero__title {
+    font-size: clamp(1.75rem, 8.4vw, 5.25rem);
+    font-stretch: 108%;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .page-hero__text {
+    @apply mt-3 text-muted-foreground sm:text-lg;
+    max-width: min(46ch, calc(100% - 7.5rem));
+  }
+  @media (min-width: 640px) {
+    .page-hero__title { max-width: calc(100% - 26vw); }
+  }
+  @media (min-width: 1024px) {
+    .page-hero__title { max-width: calc(100% - 17rem); }
+  }
+
+  .scroll-plate {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-[51] h-16 opacity-0;
+    transition: opacity 200ms;
+  }
+
+  /* Workout cards stack under the menu bar, leaving a coloured edge of each one showing. */
+  .stack-card {
+    @apply sticky flex flex-col justify-between gap-8 overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-9;
+    top: calc(5.5rem + var(--i) * 0.75rem);
+    min-height: 17rem;
+    transform-origin: 50% 0;
+  }
+  @media (min-width: 640px) {
+    .stack-card { min-height: clamp(19rem, 54svh, 28rem); }
+  }
+  .stack-card::before {
+    content: "";
+    @apply absolute inset-x-0 top-0 h-2 bg-tone;
+  }
+
+  .rack-full { @apply flex items-center; }
+  .rack-full > div { @apply w-[34%] max-w-52; }
+
   .stat-card {
-    @apply rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/30;
+    @apply rounded-xl border border-border bg-card p-5 transition-all duration-300 hover:border-primary/30;
+  }
+  @media (hover: hover) {
+    .stat-card:hover:not(:has(input, [data-lift])) { translate: 0 -4px; }
   }
   
   .stat-card-green {
@@ -207,6 +261,54 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-plate__img, .auth-plate__busy { animation: none; }
+}
+
+.rack [data-plate] {
+  transition: translate 600ms cubic-bezier(0.3, 1.35, 0.5, 1), opacity 150ms;
+  transition-delay: calc(120ms + var(--i) * 140ms);
+}
+.rack[data-loaded="false"] [data-plate] {
+  translate: 90px 0;
+  opacity: 0;
+}
+
+/* Icons act out what they stand for while the pointer is on their card. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stat-card:hover .lucide-dumbbell { animation: curl 900ms ease-in-out infinite; transform-origin: 20% 80%; }
+  .stat-card:hover .lucide-flame { animation: flicker 700ms ease-in-out infinite; transform-origin: 50% 100%; }
+  .stat-card:hover .lucide-star { animation: star-turn 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes curl {
+  50% { transform: rotate(-38deg); }
+}
+@keyframes flicker {
+  30% { transform: scale(0.94, 1.12) rotate(-3deg); }
+  65% { transform: scale(1.05, 0.95) rotate(3deg); }
+}
+@keyframes star-turn {
+  from { transform: rotate(-144deg); }
+}
+
+.tick { animation: tick 450ms cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(350ms + var(--i) * 80ms); }
+@keyframes tick {
+  from { opacity: 0; transform: scale(0) rotate(-40deg); }
+}
+
+.fill-bar { animation: fill-bar 1.2s 300ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 0 50%; }
+@keyframes fill-bar {
+  from { transform: scaleX(0); }
+}
+
+/* Opens to the height of its content. */
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 350ms cubic-bezier(0.16, 1, 0.3, 1), visibility 350ms; }
+.fold[data-open="true"] { grid-template-rows: 1fr; visibility: visible; }
+.fold > * { min-height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rack [data-plate], .fold, .stat-card { transition: none; }
+  .rack[data-loaded="false"] [data-plate] { translate: none; opacity: 1; }
+  .tick, .fill-bar { animation: none; }
+  .stat-card:hover { translate: none; }
 }
 
 /* Outside @layer so Tailwind keeps every tone, including ones only built in code. */

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreditCard, TrendingUp, Download, Hash } from "lucide-react";
@@ -65,12 +66,11 @@ export default function PaymentHistory() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">PAYMENT HISTORY</h1>
+    <DashboardLayout title="Payment history">
+      <div className="space-y-6">
         <div className="stat-card-green">
           <div className="flex items-center gap-2 mb-1"><TrendingUp className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Spent</span></div>
-          <p className="font-display text-3xl text-primary">₹{total}</p>
+          <p className="font-display text-3xl text-primary"><CountUp value={total} prefix="₹" /></p>
         </div>
         <div className="stat-card">
           {payments.length === 0 ? (
@@ -83,7 +83,7 @@ export default function PaymentHistory() {
                 const isPaid = p.status === "paid" || p.status === "success";
 
                 return (
-                  <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-secondary gap-3">
+                  <div key={p.id} data-lift className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-secondary gap-3">
                     <div className="flex items-center gap-3 flex-1 min-w-0">
                       <CreditCard className="h-5 w-5 text-primary shrink-0" />
                       <div className="min-w-0">

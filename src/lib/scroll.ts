@@ -32,3 +32,37 @@ export function drivePinned(section: HTMLElement, render: (p: number) => void) {
   raf = requestAnimationFrame(frame);
   return () => cancelAnimationFrame(raf);
 }
+
+/**
+ * Calls render(y) with a smoothed scroll position. Only runs while something is moving, and never
+ * for people who ask for reduced motion, so whatever it drives must look right at rest.
+ */
+export function trackScroll(render: (y: number) => void) {
+  if (prefersReducedMotion()) return () => {};
+  let raf = 0;
+  let y = window.scrollY;
+  let before = 0;
+
+  const frame = (now: number) => {
+    const target = window.scrollY;
+    const dt = Math.min(0.1, (now - before) / 1000);
+    before = now;
+    y = Math.abs(target - y) < 0.5 ? target : lerp(y, target, 1 - Math.exp(-dt * 14));
+    render(y);
+    raf = y === target ? 0 : requestAnimationFrame(frame);
+  };
+  const wake = () => {
+    if (raf) return;
+    before = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+
+  render(y);
+  window.addEventListener("scroll", wake, { passive: true });
+  window.addEventListener("resize", wake);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("scroll", wake);
+    window.removeEventListener("resize", wake);
+  };
+}

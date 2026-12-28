@@ -11,11 +11,8 @@ const plans = [
 
 export default function DietPlans() {
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">DIET PLANS</h1>
-        <p className="text-muted-foreground">Nutrition plans tailored to your goals.</p>
-        
+    <DashboardLayout title="Diet plans" subtitle="Nutrition plans tailored to your goals.">
+      <div className="space-y-6">
         <div className="stat-card bg-primary/10 border-primary/20 flex flex-col md:flex-row items-center justify-between gap-4 p-6">
           <div>
             <h2 className="font-display text-2xl flex items-center gap-2">

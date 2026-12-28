@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { TrendingUp } from "lucide-react";
@@ -17,12 +18,11 @@ export default function MyEarnings() {
   const total = payments.reduce((s, p) => s + p.amount, 0);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">MY EARNINGS</h1>
+    <DashboardLayout title="My earnings">
+      <div className="space-y-6">
         <div className="stat-card-yellow">
           <div className="flex items-center gap-2 mb-1"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Earned</span></div>
-          <p className="font-display text-4xl text-accent">₹{total}</p>
+          <p className="font-display text-4xl text-accent"><CountUp value={total} prefix="₹" /></p>
         </div>
         <div className="stat-card p-0 overflow-hidden">
           {payments.length === 0 ? (
@@ -30,7 +30,7 @@ export default function MyEarnings() {
           ) : (
             <div className="divide-y divide-border/50">
               {payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-6 hover:bg-white/5 transition-colors">
+                <div key={p.id} data-lift className="flex items-center justify-between p-6 hover:bg-white/5 transition-colors">
                   <div className="space-y-1">
                     <p className="font-medium text-sm">{p.description || "Session Booking"}</p>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest">

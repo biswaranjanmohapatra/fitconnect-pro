@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { supabase } from "@/integrations/supabase/client";
 import { Award, Users, Calendar, TrendingUp, CheckCircle, Clock, IndianRupee, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
@@ -70,24 +71,14 @@ export default function TrainerDashboard() {
   ];
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent/10 border border-accent/30">
-            <Award className="h-7 w-7 text-accent" />
-          </div>
-          <div>
-            <h1 className="font-display text-4xl">TRAINER DASHBOARD</h1>
-            <p className="text-muted-foreground">Manage bookings, schedule, and earnings</p>
-          </div>
-        </div>
-
+    <DashboardLayout title="Trainer dashboard" subtitle="Manage bookings, schedule, and earnings">
+      <div className="space-y-8">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Unique Clients</span></div><p className="font-display text-2xl text-primary">{stats.clients}</p></div>
-          <div className="stat-card-yellow"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Pending</span></div><p className="font-display text-2xl text-accent">{stats.pending}</p></div>
-          <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><CheckCircle className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Approved</span></div><p className="font-display text-2xl text-primary">{stats.approved}</p></div>
-          <div className="stat-card"><div className="flex items-center gap-2 mb-2"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Earned</span></div><p className="font-display text-2xl text-accent">₹{stats.earned}</p></div>
+          <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Unique Clients</span></div><p className="font-display text-2xl text-primary"><CountUp value={stats.clients} /></p></div>
+          <div className="stat-card-yellow"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Pending</span></div><p className="font-display text-2xl text-accent"><CountUp value={stats.pending} /></p></div>
+          <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><CheckCircle className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Approved</span></div><p className="font-display text-2xl text-primary"><CountUp value={stats.approved} /></p></div>
+          <div className="stat-card"><div className="flex items-center gap-2 mb-2"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Earned</span></div><p className="font-display text-2xl text-accent"><CountUp value={stats.earned} prefix="₹" /></p></div>
         </div>
 
         {/* Tabs */}
@@ -139,7 +130,7 @@ export default function TrainerDashboard() {
               ) : (
                 <div className="space-y-3">
                   {bookings.slice(0, 5).map((b) => (
-                    <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                    <div key={b.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                       <div><p className="text-sm font-medium">Booking #{b.id.slice(0, 8)}</p><p className="text-xs text-muted-foreground">{b.booking_date} · ₹{b.payment_amount}</p></div>
                       <div className="flex items-center gap-2">
                         <span className={`text-xs px-2 py-1 rounded ${b.status === "approved" ? "bg-primary/20 text-primary" : b.status === "cancelled" ? "bg-destructive/20 text-destructive" : "bg-accent/20 text-accent"}`}>{b.status}</span>
@@ -167,7 +158,7 @@ export default function TrainerDashboard() {
             ) : (
               <div className="space-y-3">
                 {bookings.map((b) => (
-                  <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div key={b.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                     <div><p className="text-sm font-medium">Booking #{b.id.slice(0, 8)}</p><p className="text-xs text-muted-foreground">{b.booking_date} · ₹{b.payment_amount}</p></div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs px-2 py-1 rounded ${b.status === "approved" ? "bg-primary/20 text-primary" : b.status === "cancelled" ? "bg-destructive/20 text-destructive" : "bg-accent/20 text-accent"}`}>{b.status}</span>
@@ -198,7 +189,7 @@ export default function TrainerDashboard() {
           <div className="space-y-6">
             <div className="stat-card-yellow">
               <div className="flex items-center gap-2 mb-1"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Earned</span></div>
-              <p className="font-display text-4xl text-accent">₹{stats.earned}</p>
+              <p className="font-display text-4xl text-accent"><CountUp value={stats.earned} prefix="₹" /></p>
               <p className="text-sm text-muted-foreground mt-2">From {stats.approved} completed sessions</p>
             </div>
           </div>

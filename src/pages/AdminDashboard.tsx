@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { CountUp } from "@/components/motion/CountUp";
 import { supabase } from "@/integrations/supabase/client";
 import { Shield, Users, Award, Calendar, CreditCard, TrendingUp, Settings, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -72,18 +73,8 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-fade-in">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[hsl(var(--admin))]/10 border border-[hsl(var(--admin))]/30">
-            <Shield className="h-7 w-7 text-[hsl(var(--admin))]" />
-          </div>
-          <div>
-            <h1 className="font-display text-4xl">ADMIN DASHBOARD</h1>
-            <p className="text-muted-foreground">Full system control — users, trainers, bookings, payments</p>
-          </div>
-        </div>
-
+    <DashboardLayout title="Admin dashboard" subtitle="Full system control: users, trainers, bookings and payments">
+      <div className="space-y-8">
         <div className="flex gap-2 flex-wrap">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)} className={`tab-btn flex items-center gap-2 ${tab === t.id ? "tab-btn-active" : ""}`}>
@@ -95,22 +86,22 @@ export default function AdminDashboard() {
         {tab === "overview" && (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Users</span></div><p className="font-display text-2xl text-primary">{stats.users}</p></div>
-              <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Award className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Trainers</span></div><p className="font-display text-2xl text-accent">{stats.trainers}</p></div>
-              <div className="stat-card-purple"><div className="flex items-center gap-2 mb-2"><Shield className="h-4 w-4 text-[hsl(var(--admin))]" /><span className="text-xs text-muted-foreground">Admins</span></div><p className="font-display text-2xl text-[hsl(var(--admin))]">{stats.admins}</p></div>
-              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-foreground" /><span className="text-xs text-muted-foreground">Total Members</span></div><p className="font-display text-2xl">{stats.totalMembers}</p></div>
+              <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Users</span></div><p className="font-display text-2xl text-primary"><CountUp value={stats.users} /></p></div>
+              <div className="stat-card-green"><div className="flex items-center gap-2 mb-2"><Award className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Trainers</span></div><p className="font-display text-2xl text-accent"><CountUp value={stats.trainers} /></p></div>
+              <div className="stat-card-purple"><div className="flex items-center gap-2 mb-2"><Shield className="h-4 w-4 text-[hsl(var(--admin))]" /><span className="text-xs text-muted-foreground">Admins</span></div><p className="font-display text-2xl text-[hsl(var(--admin))]"><CountUp value={stats.admins} /></p></div>
+              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-foreground" /><span className="text-xs text-muted-foreground">Total Members</span></div><p className="font-display text-2xl"><CountUp value={stats.totalMembers} /></p></div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Bookings</span></div><p className="font-display text-2xl text-primary">{stats.bookings}</p></div>
-              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Pending</span></div><p className="font-display text-2xl text-accent">{stats.pending}</p></div>
-              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Revenue</span></div><p className="font-display text-2xl text-accent">₹{stats.revenue}</p></div>
-              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><CreditCard className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Active Subs</span></div><p className="font-display text-2xl text-primary">{stats.activeSubs}</p></div>
+              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Bookings</span></div><p className="font-display text-2xl text-primary"><CountUp value={stats.bookings} /></p></div>
+              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><Calendar className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Pending</span></div><p className="font-display text-2xl text-accent"><CountUp value={stats.pending} /></p></div>
+              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><TrendingUp className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Revenue</span></div><p className="font-display text-2xl text-accent"><CountUp value={stats.revenue} prefix="₹" /></p></div>
+              <div className="stat-card"><div className="flex items-center gap-2 mb-2"><CreditCard className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Active Subs</span></div><p className="font-display text-2xl text-primary"><CountUp value={stats.activeSubs} /></p></div>
             </div>
             <div className="stat-card">
               <h3 className="font-display text-lg mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> RECENT MEMBERS</h3>
               <div className="space-y-3">
                 {members.slice(0, 10).map((m) => (
-                  <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+                  <div key={m.id} data-lift className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center"><Users className="h-4 w-4 text-primary" /></div>
                       <div><p className="text-sm font-medium">{m.full_name || "Unknown"}</p><p className="text-xs text-muted-foreground">{m.user_id.slice(0, 10)}...</p></div>
@@ -128,7 +119,7 @@ export default function AdminDashboard() {
             <h3 className="font-display text-lg mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> ALL USERS</h3>
             <div className="space-y-3">
               {members.map((m) => (
-                <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+                <div key={m.id} data-lift className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center"><Users className="h-4 w-4 text-primary" /></div>
                     <div><p className="text-sm font-medium">{m.full_name || "Unknown"}</p><p className="text-xs text-muted-foreground">{m.user_id.slice(0, 10)}...</p></div>
@@ -153,7 +144,7 @@ export default function AdminDashboard() {
             {trainers.length === 0 ? <p className="text-center text-muted-foreground py-8">No trainers.</p> : (
               <div className="space-y-3">
                 {trainers.map((t) => (
-                  <div key={t.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div key={t.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <Award className="h-5 w-5 text-accent" />
                       <div><p className="text-sm font-medium">{t.name}</p><p className="text-xs text-muted-foreground">{t.specialty} · {t.experience}</p></div>
@@ -178,7 +169,7 @@ export default function AdminDashboard() {
             {bookings.length === 0 ? <p className="text-center text-muted-foreground py-8">No bookings.</p> : (
               <div className="space-y-3">
                 {bookings.map((b) => (
-                  <div key={b.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div key={b.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <Calendar className="h-5 w-5 text-primary" />
                       <div><p className="text-sm font-medium">#{b.id.slice(0, 8)}</p><p className="text-xs text-muted-foreground">{b.booking_date} · ₹{b.payment_amount}</p></div>
@@ -197,7 +188,7 @@ export default function AdminDashboard() {
             {payments.length === 0 ? <p className="text-center text-muted-foreground py-8">No payments.</p> : (
               <div className="space-y-3">
                 {payments.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div key={p.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <CreditCard className="h-5 w-5 text-primary" />
                       <div><p className="text-sm font-medium">{p.description || p.type}</p><p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p></div>
@@ -219,7 +210,7 @@ export default function AdminDashboard() {
             {subs.length === 0 ? <p className="text-center text-muted-foreground py-8">No subscriptions.</p> : (
               <div className="space-y-3">
                 {subs.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                  <div key={s.id} data-lift className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                     <div className="flex items-center gap-3">
                       <CreditCard className="h-5 w-5 text-primary" />
                       <div><p className="text-sm font-medium capitalize">{s.plan} Plan</p><p className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleDateString()}</p></div>

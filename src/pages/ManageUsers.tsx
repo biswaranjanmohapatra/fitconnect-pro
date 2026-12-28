@@ -19,13 +19,12 @@ export default function ManageUsers() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <h1 className="font-display text-4xl">MANAGE USERS</h1>
+    <DashboardLayout title="Manage users">
+      <div className="space-y-6">
         <div className="stat-card">
           <div className="space-y-3">
             {profiles.map((p) => (
-              <div key={p.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+              <div key={p.id} data-lift className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                 <div className="flex items-center gap-3">
                   <Users className="h-5 w-5 text-primary" />
                   <div>

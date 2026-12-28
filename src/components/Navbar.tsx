@@ -167,7 +167,7 @@ export const Navbar = ({ overlay = false }: { overlay?: boolean }) => {
         )}
 
         {user && (
-          <div className="hidden lg:flex items-center gap-1 overflow-x-auto animate-fade-in">
+          <div className="hidden lg:flex items-center gap-1 overflow-x-auto">
             {links.map((link) => (
               <Link
                 key={link.to}
